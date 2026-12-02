@@ -14,6 +14,8 @@
     - Added `include_pragmas` flag for Md012 that allows it to treat
       pragmas as real text in its blank line calculations
     - This provides compatiblity with formatters such as [Prettier](https://prettier.io/)
+- [Issue 1771](https://github.com/jackdewinter/pymarkdown/issues/1771)
+    - Added start to batch testing framework for performance tests
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
