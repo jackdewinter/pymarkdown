@@ -62,6 +62,16 @@ repos:
 -   repo: local
     hooks:
     -   id: pylint
+        name: "Scan:   PyLint (performance)"
+        entry: pylint
+        language: system
+        types: [python]
+        require_serial: true
+        args: ["-j=1", "--recursive=y", "-rn", "-sn", "perf"]
+        pass_filenames: false
+-   repo: local
+    hooks:
+    -   id: pylint
         name: "Scan:   PyLint (utils)"
         entry: pylint
         language: system
