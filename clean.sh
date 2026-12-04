@@ -85,14 +85,15 @@ show_usage() {
 	echo ""
 	echo "Flags:"
 	echo "  -f,--force-reset <ver>  Force a reset of the virtual environment, with an optional python version to reset to."
+	echo "  -np,--no-publish        Do not publish project summaries if successful."
+	echo "  -nw,--no-workers        Do not use multiple workers when executing tests."
 	echo "  -m,--mypy-only          Only run mypy checks and exit."
 	echo "  -p,--pylint-only        Only run pylint checks and exit."
-	echo "  -np,--no-publish        Do not publish project summaries if successful."
+	echo "  -sh,--shellcheck-only   Only run shellcheck checks and exit."
+	echo "  -s,--sourcery-only      Only run sourcery checks and exit."
+	echo "  -nosh,--no-shellcheck  	Do not run any shellcheck checks."
 	echo "  -ns,--no-sourcery       Do not run any sourcery checks."
 	echo "  -nu,--no-upgrades       Do not run checks for upgrades."
-	echo "  -nw,--no-workers        Do not use multipel workers when executing tests."
-	echo "  --no-shellcheck       	Do not run any shellcheck checks."
-	echo "  -s,--sourcery-only      Only run sourcery checks and exit."
 	echo "  --perf                  Collect standard performance metrics."
 	echo "  --perf-only             Only collect standard performance metrics."
 	echo "  -x,--debug              Display debug information about the script as it executes."
@@ -113,6 +114,7 @@ parse_command_line() {
 	MYPY_ONLY_MODE=0
 	PYLINT_ONLY_MODE=0
 	SOURCERY_ONLY_MODE=0
+	SHELLCHECK_ONLY_MODE=0
 	NO_SOURCERY_MODE=0
 	NO_SHELLCHECK_MODE=0
 	NO_UPGRADE_MODE=0
@@ -147,7 +149,7 @@ parse_command_line() {
 			NO_SOURCERY_MODE=1
 			shift
 			;;
-		--no-shellcheck)
+		-nosh | --no-shellcheck)
 			NO_SHELLCHECK_MODE=1
 			shift
 			;;
@@ -161,6 +163,10 @@ parse_command_line() {
 			;;
 		-s | --sourcery-only)
 			SOURCERY_ONLY_MODE=1
+			shift
+			;;
+		-sh | --shellcheck-only)
+			SHELLCHECK_ONLY_MODE=1
 			shift
 			;;
 		--perf)
@@ -202,9 +208,13 @@ parse_command_line() {
 		echo "{Script's no-sourcery mode has precedence over the script's sourcery-only mode. Disabling sourcery only mode.}"
 		SOURCERY_ONLY_MODE=0
 	fi
+	if [[ ${NO_SHELLCHECK_MODE} -ne 0 ]] && [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
+		echo "{Script's no-shellcheck mode has precedence over the script's shellcheck-only mode. Disabling shellcheck only mode.}"
+		SHELLCHECK_ONLY_MODE=0
+	fi
 
-	if [[ ${SOURCERY_ONLY_MODE} -ne 0 ]] && [[ ${PYLINT_ONLY_MODE} -ne 0 ]] && [[ ${MYPY_ONLY_MODE} -ne 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]]; then
-		echo "Options '--perf-only', '-p,--pylint-only', '-m,--mypy-only' and '-s,--sourcery-only' conflict with each other.  Please choose one and try again."
+	if [[ ${SOURCERY_ONLY_MODE} -ne 0 ]] && [[ ${PYLINT_ONLY_MODE} -ne 0 ]] && [[ ${MYPY_ONLY_MODE} -ne 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]] && [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
+		echo "Options '--perf-only', '-p,--pylint-only', '-m,--mypy-only', '-sh,--shellcheck-only', and '-s,--sourcery-only' conflict with each other.  Please choose one and try again."
 		exit 1
 	fi
 }
@@ -260,6 +270,8 @@ execute_pre_commit() {
 		PRE_COMMIT_ARGS+=("mypy")
 	elif [[ ${PYLINT_ONLY_MODE} -ne 0 ]]; then
 		PRE_COMMIT_ARGS+=("pylint")
+	elif [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
+		PRE_COMMIT_ARGS+=("shellcheck")
 	elif [[ ${NO_SHELLCHECK_MODE} -ne 0 ]]; then
 		if ! pipenv run python utils/remove_precommit_hook_ids.py "${TEMP_FILE}" >"${TEMP_FILE2}" 2>&1; then
 			cat "${TEMP_FILE2}"
@@ -440,7 +452,7 @@ verify_and_install_dependencies
 if [[ ${SOURCERY_ONLY_MODE} -eq 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
 	execute_pre_commit
 
-	if [[ ${MYPY_ONLY_MODE} -ne 0 ]]; then
+	if [[ ${MYPY_ONLY_MODE} -ne 0 ]] || [[ ${PYLINT_ONLY_MODE} -ne 0 ]] || [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
 		complete_process 0
 	fi
 fi

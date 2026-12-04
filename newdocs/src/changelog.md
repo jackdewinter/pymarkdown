@@ -10,11 +10,19 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Added
 
-- None
+- [Issue 1751](https://github.com/jackdewinter/pymarkdown/issues/1751)
+    - Added `include_pragmas` flag for Md012 that allows it to treat
+      pragmas as real text in its blank line calculations
+    - This provides compatiblity with formatters such as [Prettier](https://prettier.io/)
+- [Issue 1771](https://github.com/jackdewinter/pymarkdown/issues/1771)
+    - Added start to batch testing framework for performance tests
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
 
+- [Issue 1612](https://github.com/jackdewinter/pymarkdown/issues/1612)
+    - Fixed rule Md036 to not report standalone emphasized list items as
+      headings.
 - [Issue 1752](https://github.com/jackdewinter/pymarkdown/issues/1752)
     - Scan time no longer grows with the square of the document's length
       when debug logging is off. Two debug messages in the parser were
@@ -24,8 +32,9 @@
 ### Changed
 
 - [Issue 1511](https://github.com/jackdewinter/pymarkdown/issues/1511)
-
-- None
+    - pattern matching and file names are now **BOTH** put through a lowercase
+      filter to ensure that any patterns and filenames can be match irrespective
+      of case
 
 ## Version 0.9.42 - 2026-11-15
 

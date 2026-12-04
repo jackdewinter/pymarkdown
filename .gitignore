@@ -139,6 +139,7 @@ build/
 project_summarizer.egg-info/*
 dist/
 report.xml
+perf/deployed_performance_tests.txt
 
 # Testing gitignore support
 *.abc
