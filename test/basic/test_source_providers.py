@@ -3,11 +3,14 @@ Module to provide tests for source providers.
 """
 
 import os
+import tempfile
+from test.utils import detect_line_endings
 from typing import Optional
 
 from pymarkdown.general.source_providers import (
     FileSourceProvider,
     InMemorySourceProvider,
+    LineEndingsReport,
 )
 
 
@@ -210,3 +213,177 @@ def test_source_provider_file_two_lines_with_blank_between_and_trailing() -> Non
     __verify_line(expected_third_line, actual_third_line)
     __verify_line(expected_fourth_line, actual_fourth_line)
     __verify_line(expected_fifth_line, actual_fifth_line)
+
+
+def test_source_provider_detect_all_no_lf_crlf() -> None:
+    """
+    TBD.
+    """
+
+    # Arrange
+    document_source = "simple line, no ending"
+    expected_line_endings = LineEndingsReport.NO_LF_CRLF
+
+    # Act
+    create_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "wb",
+            delete=False,
+        ) as outfile:
+            create_file_path = outfile.name
+            outfile.write(document_source.encode("utf-8"))
+
+        source_provider = FileSourceProvider(outfile.name)
+
+        # Assert
+        assert detect_line_endings(outfile.name) == expected_line_endings
+        assert source_provider.reported_line_endings == expected_line_endings
+    finally:
+        if create_file_path is not None and os.path.exists(create_file_path):
+            os.remove(create_file_path)
+
+
+def test_source_provider_detect_all_lf_only() -> None:
+    """
+    TBD.
+    """
+
+    # Arrange
+    document_source = "multiple line\nlf ending\n"
+    expected_line_endings = LineEndingsReport.LF
+
+    # Act
+    create_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "wb",
+            delete=False,
+        ) as outfile:
+            create_file_path = outfile.name
+            outfile.write(document_source.encode("utf-8"))
+
+        source_provider = FileSourceProvider(outfile.name)
+
+        # Assert
+        assert detect_line_endings(outfile.name) == expected_line_endings
+        assert source_provider.reported_line_endings == expected_line_endings
+    finally:
+        if create_file_path is not None and os.path.exists(create_file_path):
+            os.remove(create_file_path)
+
+
+def test_source_provider_detect_all_crlf_only() -> None:
+    """
+    TBD.
+    """
+
+    # Arrange
+    document_source = "multiple line\r\ncrlf ending\r\n"
+    expected_line_endings = LineEndingsReport.CRLF
+
+    # Act
+    create_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "wb",
+            delete=False,
+        ) as outfile:
+            create_file_path = outfile.name
+            outfile.write(document_source.encode("utf-8"))
+
+        source_provider = FileSourceProvider(outfile.name)
+
+        # Assert
+        assert detect_line_endings(outfile.name) == expected_line_endings
+        assert source_provider.reported_line_endings == expected_line_endings
+    finally:
+        if create_file_path is not None and os.path.exists(create_file_path):
+            os.remove(create_file_path)
+
+
+def test_source_provider_detect_single_crlf_multiple_lf() -> None:
+    """
+    TBD.
+    """
+
+    # Arrange
+    document_source = "multiple line\ncrlf in middle\r\nbetween two lfs\n"
+    expected_line_endings = LineEndingsReport.MOSTLY_LF
+
+    # Act
+    create_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "wb",
+            delete=False,
+        ) as outfile:
+            create_file_path = outfile.name
+            outfile.write(document_source.encode("utf-8"))
+
+        source_provider = FileSourceProvider(outfile.name)
+
+        # Assert
+        assert detect_line_endings(outfile.name) == expected_line_endings
+        assert source_provider.reported_line_endings == expected_line_endings
+    finally:
+        if create_file_path is not None and os.path.exists(create_file_path):
+            os.remove(create_file_path)
+
+
+def test_source_provider_detect_single_lf_multiple_crlf() -> None:
+    """
+    TBD.
+    """
+
+    # Arrange
+    document_source = "multiple line\r\nlf in middle\nbetween two crlfs\r\n"
+    expected_line_endings = LineEndingsReport.MOSTLY_CRLF
+
+    # Act
+    create_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "wb",
+            delete=False,
+        ) as outfile:
+            create_file_path = outfile.name
+            outfile.write(document_source.encode("utf-8"))
+
+        source_provider = FileSourceProvider(outfile.name)
+
+        # Assert
+        assert detect_line_endings(outfile.name) == expected_line_endings
+        assert source_provider.reported_line_endings == expected_line_endings
+    finally:
+        if create_file_path is not None and os.path.exists(create_file_path):
+            os.remove(create_file_path)
+
+
+def test_source_provider_detect_multiple_lf_multiple_crlf() -> None:
+    """
+    TBD.
+    """
+
+    # Arrange
+    document_source = "multiple lines\r\ntwo lf\nin middle\nbetween two crlfs\r\n"
+    expected_line_endings = LineEndingsReport.EQUAL_LF_CRLF
+
+    # Act
+    create_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "wb",
+            delete=False,
+        ) as outfile:
+            create_file_path = outfile.name
+            outfile.write(document_source.encode("utf-8"))
+
+        source_provider = FileSourceProvider(outfile.name)
+
+        # Assert
+        assert detect_line_endings(outfile.name) == expected_line_endings
+        assert source_provider.reported_line_endings == expected_line_endings
+    finally:
+        if create_file_path is not None and os.path.exists(create_file_path):
+            os.remove(create_file_path)

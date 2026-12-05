@@ -27,6 +27,9 @@
     - Scan time no longer grows with the square of the document's length
       when debug logging is off. Two debug messages in the parser were
       built for every line, even when they were not logged.
+- [Issue 1770](https://github.com/jackdewinter/pymarkdown/issues/1770)
+    - When fix was writing out the fixed file, was using the operating system
+      specific file endings, instead of the line endings for the file.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
