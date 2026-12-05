@@ -20,6 +20,7 @@ from pymarkdown.extensions.pragma_token import (
 )
 from pymarkdown.general.base_presentation import BasePresentation
 from pymarkdown.general.parser_helper import ParserHelper
+from pymarkdown.general.source_providers import LineEndingsReport
 from pymarkdown.plugin_manager.bad_plugin_error import BadPluginError
 from pymarkdown.plugin_manager.fix_line_record import FixLineRecord
 from pymarkdown.plugin_manager.fix_token_record import FixTokenRecord
@@ -1096,6 +1097,7 @@ class PluginManager:
         per_file_disabled_identifiers: Optional[Set[str]],
         fix_mode: bool = False,
         temp_output: Optional[TextIOWrapper] = None,
+        file_endings: Optional[LineEndingsReport] = None,
         fix_token_map: Optional[Dict[MarkdownToken, List[FixTokenRecord]]] = None,
         constraint_id_list: Optional[List[str]] = None,
         replace_tokens_list: Optional[List[ReplaceTokensRecord]] = None,
@@ -1134,6 +1136,7 @@ class PluginManager:
             actual_tokens,
             fix_mode,
             temp_output,
+            file_endings,
             fix_token_map,
             replace_tokens_list,
         )
@@ -1229,6 +1232,20 @@ class PluginManager:
                 context, current_fix_line, line_append_record
             )
 
+    def __next_line_fix_mode_end_last(
+        self, context: PluginScanContext, was_newline_added_at_end_of_file: bool
+    ) -> None:
+        if self.__show_fix_debug:
+            print(
+                f"was_newline_added_at_end_of_file={was_newline_added_at_end_of_file}"
+            )
+            assert context.last_line_fixed is not None
+            debug_line = context.last_line_fixed
+            if debug_line.endswith("\r\n"):
+                debug_line = debug_line[:-2] + "\n"
+            replaced_line = debug_line.replace("\n", "\\n").replace("\t", "\\t")
+            print(f"fixed:{replaced_line}:")
+
     def __next_line_fix_mode_end(
         self,
         context: PluginScanContext,
@@ -1236,34 +1253,40 @@ class PluginManager:
         is_last_line_in_file: bool,
         was_newline_added_at_end_of_file: bool,
     ) -> None:
+        assert context.file_endings is not None
+        use_crlf_terminator = context.file_endings in [
+            LineEndingsReport.CRLF,
+            LineEndingsReport.MOSTLY_CRLF,
+        ] or (
+            context.file_endings
+            in [LineEndingsReport.EQUAL_LF_CRLF, LineEndingsReport.NO_LF_CRLF]
+            and sys.platform.startswith("win")
+        )
+        line_terminator = "\r\n" if use_crlf_terminator else "\n"
+
         if is_last_line_in_file:
-            if self.__show_fix_debug:
-                print(
-                    f"was_newline_added_at_end_of_file={was_newline_added_at_end_of_file}"
-                )
-                assert context.last_line_fixed is not None
-                replaced_line = context.last_line_fixed.replace("\n", "\\n").replace(
-                    "\t", "\\t"
-                )
-                print(f"fixed:{replaced_line}:")
+            self.__next_line_fix_mode_end_last(
+                context, was_newline_added_at_end_of_file
+            )
             is_line_empty = not line
             was_modified = (
-                context.last_line_fixed is not None
-                and context.last_line_fixed.endswith("\n")
+                context.last_line_fixed
+                is not None
+                # and context.last_line_fixed.endswith("\n")
             )
             if self.__show_fix_debug:
                 print(f"is_line_empty={is_line_empty}")
                 print(f"was_modified={was_modified}")
             line_to_write = line
+            debug_line = line
             was_line_fixed = not (is_line_empty and was_modified)
-            # if was_newline_added_at_end_of_file and was_line_fixed:
-            #     line_to_write += "\n"
         else:
-            line_to_write = line + "\n"
+            line_to_write = line + line_terminator
+            debug_line = line + "\n"
             was_line_fixed = True
 
         if self.__show_fix_debug:
-            replaced_line = line_to_write.replace("\n", "\\n").replace("\t", "\\t")
+            replaced_line = debug_line.replace("\n", "\\n").replace("\t", "\\t")
             print(f"nl-ltw:{replaced_line}:")
         context.file_output.write(line_to_write)
         if was_line_fixed:

@@ -27,7 +27,7 @@ from pymarkdown.general.base_presentation import BasePresentation
 from pymarkdown.general.main_presentation import MainPresentation
 from pymarkdown.general.parser_helper import ParserHelper
 from pymarkdown.general.parser_logger import ParserLogger
-from pymarkdown.general.source_providers import FileSourceProvider
+from pymarkdown.general.source_providers import FileSourceProvider, LineEndingsReport
 from pymarkdown.general.tokenized_markdown import TokenizedMarkdown
 from pymarkdown.plugin_manager.bad_plugin_error import BadPluginError
 from pymarkdown.plugin_manager.bad_plugin_fix_error import BadPluginFixError
@@ -431,10 +431,10 @@ class FileScanHelper:
         # if fix_debug:
         #     print(f"scan: {next_file_two}")
         POGGER.info("Rescanning file '$' before line-by-line fixes.", next_file_two)
-        source_provider = FileSourceProvider(next_file_two)
+        source_provider = FileSourceProvider(next_file_two)  # rescan
 
+        saved_log_level: int = logging.WARNING
         if fix_nolog_rescan:
-            saved_log_level = logging.WARNING
             if POGGER.is_enabled_for(logging.DEBUG):
                 saved_log_level = logging.DEBUG
             elif POGGER.is_enabled_for(logging.INFO):
@@ -478,6 +478,7 @@ class FileScanHelper:
             actual_tokens,
             did_any_tokens_get_fixed,
             collected_token_triggers,
+            file_endings,
         ) = self.__process_file_fix_tokens(
             next_file,
             next_file_name,
@@ -518,6 +519,7 @@ class FileScanHelper:
             fix_list,
             collect_list,
             per_file_disabled_identifiers,
+            file_endings,
         )
 
         # If anything was fixed, copy the temporary file on top of the original file
@@ -674,11 +676,12 @@ class FileScanHelper:
         fix_list: List[str],
         collect_list: List[str],
         per_file_disabled_identifiers: Optional[Set[str]],
+        file_endings: LineEndingsReport,
     ) -> Tuple[List[FixLineRecord], str, Set[str]]:
-        source_provider = FileSourceProvider(next_file)
+        source_provider = FileSourceProvider(next_file)  # start?
         with tempfile.NamedTemporaryFile() as temp_output:
             temporary_file_name = temp_output.name
-        with open(temporary_file_name, "wt", encoding="utf-8") as source_file:
+        with open(temporary_file_name, "wt", encoding="utf-8", newline="") as fix_file:
             POGGER.info("Scanning before line-by-line fixes.")
             fix_context = self.__plugins.starting_new_file(
                 "__process_file_fix_lines-->fix_context",
@@ -686,7 +689,8 @@ class FileScanHelper:
                 actual_tokens,
                 per_file_disabled_identifiers,
                 fix_mode=True,
-                temp_output=source_file,
+                temp_output=fix_file,
+                file_endings=file_endings,
                 fix_token_map=None,
             )
             report_context = self.__plugins.starting_new_file(
@@ -753,14 +757,15 @@ class FileScanHelper:
         fix_list: List[str],
         collect_list: List[str],
         per_file_disabled_identifiers: Optional[Set[str]],
-    ) -> Tuple[str, List[MarkdownToken], bool, Set[str]]:
+    ) -> Tuple[str, List[MarkdownToken], bool, Set[str], LineEndingsReport]:
         self.__print_file_in_debug_mode(fix_debug, fix_file_debug, next_file)
 
         POGGER.info("Scanning file to fix '$' token-by-token.", next_file_name)
-        source_provider = FileSourceProvider(next_file)
+        source_provider = FileSourceProvider(next_file)  # pre-fix
         actual_tokens = self.__tokenizer.transform_from_provider(
             source_provider, do_add_end_of_stream_token=True
         )
+        file_endings = source_provider.reported_line_endings
 
         fix_token_map: Dict[MarkdownToken, List[FixTokenRecord]] = {}
         replace_tokens_list: List[ReplaceTokensRecord] = []
@@ -825,6 +830,7 @@ class FileScanHelper:
             actual_tokens,
             did_any_tokens_get_fixed,
             report_context.get_triggered_rules(),
+            file_endings,
         )
 
     # pylint: enable=too-many-arguments, too-many-locals

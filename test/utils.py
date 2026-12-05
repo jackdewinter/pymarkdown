@@ -19,6 +19,7 @@ from pymarkdown.extension_manager.extension_manager import ExtensionManager
 from pymarkdown.general.main_presentation import MainPresentation
 from pymarkdown.general.parser_helper import ParserHelper
 from pymarkdown.general.parser_logger import ParserLogger
+from pymarkdown.general.source_providers import LineEndingsReport
 from pymarkdown.general.tab_helper import TabHelper
 from pymarkdown.general.tokenized_markdown import TokenizedMarkdown
 from pymarkdown.tokens.markdown_token import MarkdownToken
@@ -336,12 +337,15 @@ def copy_to_temp_file(file_to_copy: str) -> Generator[str, None, None]:
             os.remove(temp_source_path)
 
 
+# pylint: disable=too-many-arguments
 def write_temporary_configuration(
     supplied_configuration: Union[str, Dict[str, Any], None],
     file_name: Optional[str] = None,
     directory: Optional[str] = None,
     file_name_prefix: Optional[str] = None,
     file_name_suffix: Optional[str] = None,
+    specify_distinct_line_ending: bool = False,
+    use_crlf_line_ending: bool = False,
 ) -> str:
     """
     Write the configuration as a temporary file that is kept around.
@@ -358,6 +362,9 @@ def write_temporary_configuration(
                     json.dump(supplied_configuration, outfile)
                 return full_file_name
         else:
+            newline = None
+            if specify_distinct_line_ending:
+                newline = "\r\n" if use_crlf_line_ending else "\n"
             with tempfile.NamedTemporaryFile(
                 "wt",
                 delete=False,
@@ -365,6 +372,7 @@ def write_temporary_configuration(
                 suffix=file_name_suffix,
                 prefix=file_name_prefix,
                 encoding="utf-8",
+                newline=newline,
             ) as outfile:
                 if isinstance(supplied_configuration, str):
                     outfile.write(supplied_configuration)
@@ -375,6 +383,9 @@ def write_temporary_configuration(
         raise AssertionError(
             f"Test configuration file was not written ({this_exception})."
         ) from this_exception
+
+
+# pylint: enable=too-many-arguments
 
 
 @contextmanager
@@ -403,12 +414,15 @@ def create_temporary_configuration_file(
             os.remove(temp_source_path)
 
 
+# pylint: disable=too-many-arguments
 @contextmanager
 def create_temporary_markdown_file(
     supplied_configuration: Union[str, Dict[str, Any]],
     file_name: Optional[str] = None,
     directory: Optional[str] = None,
     file_name_prefix: Optional[str] = None,
+    specify_distinct_line_ending: bool = False,
+    use_crlf_line_ending: bool = False,
 ) -> Generator[str, None, None]:
     """
     Context manager to create a temporary markdown file.
@@ -421,11 +435,16 @@ def create_temporary_markdown_file(
             directory=directory,
             file_name_suffix=".md",
             file_name_prefix=file_name_prefix,
+            specify_distinct_line_ending=specify_distinct_line_ending,
+            use_crlf_line_ending=use_crlf_line_ending,
         )
         yield temp_source_path
     finally:
         if temp_source_path and os.path.exists(temp_source_path):
             os.remove(temp_source_path)
+
+
+# pylint: enable=too-many-arguments
 
 
 @contextmanager
@@ -586,3 +605,30 @@ def generate_path_to_bad_plugin(source_file_name: str) -> str:
     """Generate a path to a bad plugin file in the test resources directory structure."""
     plugin_path = os.path.join("test", "resources", "plugins", "bad", source_file_name)
     return plugin_path
+
+
+def detect_line_endings(path: str) -> "LineEndingsReport":
+    """Given a file, determine how many CRLFs end lines vs LFs."""
+    with open(path, "rb") as f:
+        data = f.read()
+
+    # Count each type of line ending
+    crlf = data.count(b"\r\n")
+    lfcr = data.count(b"\n\r")
+    cr = data.count(b"\r") - crlf - lfcr
+    lf = data.count(b"\n") - crlf - lfcr
+
+    total_lines = crlf + lfcr + cr + lf
+    if total_lines == 0:
+        return LineEndingsReport.NO_LF_CRLF
+
+    # Determine dominant ending
+    if crlf and lf <= 0:
+        return LineEndingsReport.CRLF
+    if crlf <= 0 and lf:
+        return LineEndingsReport.LF
+    if crlf > lf:
+        return LineEndingsReport.MOSTLY_CRLF
+    if lf > crlf:
+        return LineEndingsReport.MOSTLY_LF
+    return LineEndingsReport.EQUAL_LF_CRLF
