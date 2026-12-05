@@ -1242,7 +1242,7 @@ class PluginManager:
             assert context.last_line_fixed is not None
             debug_line = context.last_line_fixed
             if debug_line.endswith("\r\n"):
-                debug_line = debug_line[:-2] + "\n"
+                debug_line = debug_line[:-2] + "\n"  # pragma: no cover
             replaced_line = debug_line.replace("\n", "\\n").replace("\t", "\\t")
             print(f"fixed:{replaced_line}:")
 

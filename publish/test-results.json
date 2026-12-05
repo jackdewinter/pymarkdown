@@ -228,7 +228,7 @@
         },
         {
             "name": "test.basic.test_source_providers",
-            "totalTests": 8,
+            "totalTests": 14,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
