@@ -33,6 +33,7 @@ def test_plugin_scan_context_register_token_fix_no_map() -> None:
         [],
         fix_mode=True,
         file_output=None,
+        file_endings=None,
         fix_token_map=None,
         replace_tokens_list=None,
     )
@@ -59,6 +60,7 @@ def test_plugin_scan_context_register_token_first_one() -> None:
         [],
         fix_mode=True,
         file_output=None,
+        file_endings=None,
         fix_token_map=token_map,
         replace_tokens_list=None,
     )
@@ -91,6 +93,7 @@ def test_plugin_scan_context_register_token_second_one() -> None:
         [],
         fix_mode=True,
         file_output=None,
+        file_endings=None,
         fix_token_map=token_map,
         replace_tokens_list=None,
     )

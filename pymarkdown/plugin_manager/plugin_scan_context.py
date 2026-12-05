@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Set, Tuple, Union, cast
 
 from typing_extensions import override
 
+from pymarkdown.general.source_providers import LineEndingsReport
 from pymarkdown.plugin_manager.bad_plugin_error import BadPluginError
 from pymarkdown.plugin_manager.fix_line_record import FixLineRecord
 from pymarkdown.plugin_manager.fix_token_record import FixTokenRecord
@@ -37,6 +38,7 @@ class PluginScanContext(PluginModifyContext):
         actual_tokens: List[MarkdownToken],
         fix_mode: bool,
         file_output: Optional[TextIOWrapper],
+        file_endings: Optional[LineEndingsReport],
         fix_token_map: Optional[Dict[MarkdownToken, List[FixTokenRecord]]],
         replace_tokens_list: Optional[List[ReplaceTokensRecord]],
     ):
@@ -55,6 +57,7 @@ class PluginScanContext(PluginModifyContext):
         self.__last_line_fixed: Optional[str] = None
         self.__line_change_record: List[FixLineRecord] = []
         self.__file_output = file_output
+        self.__file_endings = file_endings
         self.__fix_token_map = fix_token_map
         self.__replace_token_list = replace_tokens_list
         self.__actual_tokens = actual_tokens
@@ -197,6 +200,11 @@ class PluginScanContext(PluginModifyContext):
         Get any records detailing line fixes.
         """
         return self.__line_change_record
+
+    @property
+    def file_endings(self) -> Optional[LineEndingsReport]:
+        """Get the file endings used with the current document."""
+        return self.__file_endings
 
     # pylint: disable=too-many-arguments
     def add_triggered_rule(

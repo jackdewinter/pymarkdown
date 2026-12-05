@@ -14,6 +14,8 @@
     - Added `include_pragmas` flag for Md012 that allows it to treat
       pragmas as real text in its blank line calculations
     - This provides compatiblity with formatters such as [Prettier](https://prettier.io/)
+- [Issue 1771](https://github.com/jackdewinter/pymarkdown/issues/1771)
+    - Added start to batch testing framework for performance tests
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
@@ -29,6 +31,13 @@
     - Rule md060 now decides whether a cell is empty from its content, not its
       display width, so cells holding only zero-width characters are not
       treated as empty.
+- [Issue 1752](https://github.com/jackdewinter/pymarkdown/issues/1752)
+    - Scan time no longer grows with the square of the document's length
+      when debug logging is off. Two debug messages in the parser were
+      built for every line, even when they were not logged.
+- [Issue 1770](https://github.com/jackdewinter/pymarkdown/issues/1770)
+    - When fix was writing out the fixed file, was using the operating system
+      specific file endings, instead of the line endings for the file.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed

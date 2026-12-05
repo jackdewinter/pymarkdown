@@ -3,6 +3,7 @@ Module to provide a tokenization of a markdown-encoded string.
 """
 
 from abc import ABC, abstractmethod, abstractproperty
+from enum import Enum
 from typing import List, Optional
 
 from pymarkdown.general.parser_helper import ParserHelper
@@ -67,6 +68,17 @@ class InMemorySourceProvider(SourceProvider):
         return token_to_use
 
 
+class LineEndingsReport(Enum):
+    """Report on what kind of lines endings the document used."""
+
+    CRLF = 0
+    LF = 1
+    MOSTLY_CRLF = 5
+    MOSTLY_LF = 6
+    EQUAL_LF_CRLF = 10
+    NO_LF_CRLF = 11
+
+
 class FileSourceProvider(SourceProvider):
     """
     Class to provide for a source provider that is on media as a file.
@@ -77,19 +89,49 @@ class FileSourceProvider(SourceProvider):
         Initialize an instance of the FileSourceProvider class.
         """
 
-        with open(file_to_open, encoding="utf-8") as file_to_parse:
+        with open(file_to_open, encoding="utf-8", newline="") as file_to_parse:
             file_as_lines = file_to_parse.readlines()
 
-        self.__read_lines, self.__read_index, did_line_end_in_newline = [], 0, True
+        self.__read_lines: List[str] = []
+        self.__read_index, did_line_end_in_newline = 0, True
+        num_crlf = 0
+        num_lf = 0
         for next_line in file_as_lines:
-            did_line_end_in_newline = next_line.endswith(ParserHelper.newline_character)
-            if did_line_end_in_newline:
+            ends_with_crlf = next_line.endswith("\r\n")
+            ends_with_lf = next_line.endswith(ParserHelper.newline_character)
+            did_line_end_in_newline = ends_with_crlf or ends_with_lf
+            if ends_with_crlf:
+                next_line = next_line[:-2]
+                num_crlf += 1
+            elif ends_with_lf:
                 next_line = next_line[:-1]
+                num_lf += 1
             self.__read_lines.append(next_line)
 
         self.__did_final_line_end_with_newline = did_line_end_in_newline
+        self.__reported_line_endings = self.__calculate_line_endings(num_crlf, num_lf)
         if did_line_end_in_newline:
             self.__read_lines.append("")
+
+    def __calculate_line_endings(self, num_crlf: int, num_lf: int) -> LineEndingsReport:
+        if num_crlf == 0 and num_lf == 0:
+            return LineEndingsReport.NO_LF_CRLF
+
+        # Determine dominant ending
+        if num_crlf and num_lf <= 0:
+            return LineEndingsReport.CRLF
+        if num_crlf <= 0 and num_lf:
+            return LineEndingsReport.LF
+        if num_crlf > num_lf:
+            return LineEndingsReport.MOSTLY_CRLF
+        if num_lf > num_crlf:
+            return LineEndingsReport.MOSTLY_LF
+        return LineEndingsReport.EQUAL_LF_CRLF
+
+    @property
+    def reported_line_endings(self) -> LineEndingsReport:
+        """Get a report on the line endings used for the file source."""
+        return self.__reported_line_endings
 
     @property
     def did_final_line_end_with_newline(self) -> bool:
