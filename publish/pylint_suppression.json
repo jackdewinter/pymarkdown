@@ -156,7 +156,7 @@
         "pymarkdown/inline/inline_character_reference_helper.py": {},
         "pymarkdown/inline/inline_handler_helper.py": {
             "too-few-public-methods": 1,
-            "too-many-arguments": 6
+            "too-many-arguments": 7
         },
         "pymarkdown/inline/inline_helper.py": {
             "too-many-arguments": 2
@@ -596,7 +596,7 @@
     "disables-by-name": {
         "too-many-instance-attributes": 34,
         "too-many-public-methods": 5,
-        "too-many-arguments": 276,
+        "too-many-arguments": 277,
         "too-few-public-methods": 57,
         "too-many-locals": 58,
         "chained-comparison": 7,
