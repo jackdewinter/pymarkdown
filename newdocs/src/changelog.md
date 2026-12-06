@@ -91,6 +91,9 @@
       assignments in code blocks.  A `$` followed by a name character starts a
       variable reference, not a shell prompt, so only a `$` followed by
       whitespace (or the end of the line) is treated as a prompt marker.
+- [Issue 1760](https://github.com/jackdewinter/pymarkdown/issues/1760)
+    - Fixed issue with parsing an image element within the label of a link
+      element, where the link element included newlines.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed

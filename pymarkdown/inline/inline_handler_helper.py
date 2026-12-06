@@ -747,11 +747,18 @@ class InlineHandlerHelper:
     ) -> Tuple[int, int]:
         if inline_blocks[-1].is_inline_image:
             repeat_count = (new_index - next_index) + remaining_line_size
+            is_image_nested_within_link = bool(
+                len(inline_blocks) >= 2 and inline_blocks[-2].is_inline_link
+            )
             (
                 delta_line,
                 repeat_count,
             ) = InlineHandlerHelper.__calculate_link_and_image_deltas(
-                para_owner, inline_blocks[-1], delta_line, repeat_count
+                para_owner,
+                inline_blocks[-1],
+                delta_line,
+                repeat_count,
+                is_image_nested_within_link,
             )
             POGGER.debug(">>delta_line>>$<<", delta_line)
             POGGER.debug(">>repeat_count>>$<<", repeat_count)
@@ -780,6 +787,7 @@ class InlineHandlerHelper:
                 end_token.start_markdown_token,
                 delta_line,
                 repeat_count,
+                False,
             )
             if para_owner:
                 POGGER.debug(
@@ -824,6 +832,7 @@ class InlineHandlerHelper:
             repeat_count = -(len(last_line_of_label) + 2)
         return delta_line, repeat_count
 
+    # pylint: disable=too-many-arguments
     @staticmethod
     def __calculate_inline_reference_deltas(
         current_token: ReferenceMarkdownToken,
@@ -831,6 +840,7 @@ class InlineHandlerHelper:
         split_paragraph_lines: Optional[List[str]],
         delta_line: int,
         repeat_count: int,
+        is_image_nested_within_link: bool,
     ) -> Tuple[int, int]:
         active_link_title = current_token.active_link_title
 
@@ -923,7 +933,10 @@ class InlineHandlerHelper:
             split_paragraph_lines,
             link_part_lengths,
             last_spaces,
+            is_image_nested_within_link,
         )
+
+    # pylint: enable=too-many-arguments
 
     # pylint: disable=too-many-arguments
     @staticmethod
@@ -936,12 +949,13 @@ class InlineHandlerHelper:
         split_paragraph_lines: Optional[List[str]],
         link_part_lengths: List[int],
         last_spaces: str,
+        is_image_nested_within_link: bool,
     ) -> Tuple[int, int]:
         POGGER.debug(">>link_part_index>>$<<", link_part_index)
         POGGER.debug(">>total_newlines>>$<<", total_newlines)
         POGGER.debug(">>delta_line>>$<<", delta_line)
 
-        if para_owner:
+        if para_owner and not is_image_nested_within_link:
             POGGER.debug(
                 ">>para_owner.rehydrate_index>>$<<", para_owner.rehydrate_index
             )
@@ -1035,6 +1049,7 @@ class InlineHandlerHelper:
         current_token: MarkdownToken,
         delta_line: int,
         repeat_count: int,
+        is_image_nested_within_link: bool,
     ) -> Tuple[int, int]:
         POGGER.debug(">>delta_line>>$<<", delta_line)
         POGGER.debug(">>repeat_count>>$<<", repeat_count)
@@ -1059,6 +1074,7 @@ class InlineHandlerHelper:
                     split_paragraph_lines,
                     delta_line,
                     repeat_count,
+                    is_image_nested_within_link,
                 )
             elif reference_token.label_type == Constants.link_type__full:
                 delta_line, repeat_count = InlineHandlerHelper.__calculate_full_deltas(
