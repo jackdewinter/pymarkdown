@@ -437,7 +437,7 @@ start_process
 
 load_properties_from_file
 
-if ! python.exe -m pip install --upgrade pip >"${TEMP_FILE}" 2>&1; then
+if ! python -m pip install --upgrade pip >"${TEMP_FILE}" 2>&1; then
 	cat "${TEMP_FILE}"
 	complete_process 1 "{Cannot ensure pip has been upgraded.  Please check your Python installation and try again.}"
 fi
