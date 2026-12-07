@@ -2,12 +2,12 @@
     "projectName": "pymarkdown",
     "reportSource": "Unknown",
     "branchLevel": {
-        "totalMeasured": 6476,
-        "totalCovered": 6476
+        "totalMeasured": 6478,
+        "totalCovered": 6478
     },
     "lineLevel": {
-        "totalMeasured": 25608,
-        "totalCovered": 25608
+        "totalMeasured": 25619,
+        "totalCovered": 25619
     }
 }
 

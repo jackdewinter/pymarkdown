@@ -178,6 +178,7 @@ class TokenizedMarkdown:
         self.__parse_properties.pragma_lines = {}
 
         POGGER.debug("---")
+        line_number = 0
         try:
             first_line_in_document, line_number = (
                 self.__source_provider.get_next_line(),

@@ -413,7 +413,9 @@ class ContainerBlockLeafProcessor:
             grab_bag.do_ignore_link_definition_start
             or parser_state.token_stack[-1].is_html_block
         )
-        ignore_table_start = grab_bag.do_ignore_table_start
+        ignore_table_start = (
+            grab_bag.do_ignore_table_start or parser_state.token_stack[-1].is_html_block
+        )
 
         (
             outer_processed,

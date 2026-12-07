@@ -636,7 +636,7 @@
         },
         {
             "name": "test.gfm.test_markdown_tables_extension",
-            "totalTests": 170,
+            "totalTests": 171,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1588,7 +1588,7 @@
         },
         {
             "name": "test.rules.test_md060",
-            "totalTests": 179,
+            "totalTests": 185,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1821,6 +1821,14 @@
         {
             "name": "test.test_markdown_extra_issue_1760",
             "totalTests": 25,
+            "failedTests": 0,
+            "errorTests": 0,
+            "skippedTests": 0,
+            "elapsedTimeInMilliseconds": 0
+        },
+        {
+            "name": "test.test_markdown_extra_issue_1769",
+            "totalTests": 11,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
