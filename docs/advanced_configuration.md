@@ -27,7 +27,7 @@ value to the least specific provided configuration value.  In order, this is:
 ### General Command Line Settings
 
 General command line settings are any settings visible from the command line
-using the `--help` argument, except for the for the `--config`/`-c` argument and
+using the `--help` argument, except for the `--config`/`-c` argument and
 the `--set`/`-s` argument covered below. Currently, the list of those arguments
 is:
 
@@ -203,7 +203,7 @@ log:
 
 ### Default Configuration Files
 
-As an alternative to a specified configuration file, there are times where there
+As an alternative to a specified configuration file, there are times when there
 is a need to tie a configuration file to a directory hierarchy. To support those
 needs, when PyMarkdown starts up, it looks for a configuration file named
 `.pymarkdown` in the current directory.  If that file is present, PyMarkdown
@@ -236,7 +236,7 @@ arguments.
 
 This topic is covered more thoroughly in the section on the
 [YAML Format](./advanced_configuration.md#yaml-format), but it boils down to
-preciseness over user-friendlyness.  It is the project's team decision that
+preciseness over user-friendliness.  It is the project's team decision that
 JSON is a more precise format with which to specify configuration, versus the
 YAML format which is less precise.  If you wish to know more about this topic,
 please consult the YAML section below.
@@ -333,7 +333,7 @@ observations that sometimes that preciseness is cumbersome.  Therefore, the YAML
 format was selected as it still retains elements of that preciseness while being
 more user friendly.
 
-An example of this user-friendlyness is a restating of the last section's JSON
+An example of this user-friendliness is a restating of the last section's JSON
 configuration into the matching YAML:
 
 ```yaml
@@ -357,10 +357,10 @@ YAML as the file type of configuration is because of this one example:
 some-thing: 1
 ```
 
-Whereas in JSON this would obviousless be a number, there is some ambiguity around
+Whereas in JSON this would clearly be a number, there is some ambiguity around
 whether this is the number `1` or the string `1`.  At the very least, it took our team
 at least five minutes to state that the answer is a `FixedNum` of `1` is the answer.
-In this case, a string of `1` requires either `'1'` or `"1"` to be interpretted as a
+In this case, a string of `1` requires either `'1'` or `"1"` to be interpreted as a
 string.
 
 Because of this perceived ambiguity, it was our team's decision to use a more precise
@@ -597,7 +597,7 @@ The `log.stack-trace` configuration value and the `--stack-trace` command line f
 a bit more nuanced in their behavior.  Due to implementation reasons, the configuration
 value form of the flag can only be accessed once the logging system has been initialized,
 that is after the configuration file has been loaded and a possible
-[strict configuration mode](#Specifying Strict Configuration Mode) has been
+[strict configuration mode](#specifying-strict-configuration-mode) has been
 enacted.
 Generally speaking, this flag enables the application to provide additional information
 on why a critical error occurred.  As the name of the value suggests, the reporting of a
@@ -664,7 +664,7 @@ For more information on PyMarkdown Pragmas, see [this document](/docs/extensions
 | `plugins.{id}.other` | - | Various | Specify other configuration properties specific to the rule. |
 
 The list of configuration values for rule plugins is slightly
-different than the configuration for the rest of the system.
+different from the configuration for the rest of the system.
 For each rule plugin, there is a main boolean configuration
 value, in the form `plugins.{id}.enabled`, that specifies the rule
 plugin's enabled state.  In that string, the sequence `{id}`
@@ -698,7 +698,7 @@ five categories.  These categories are:
 - `No-Files-Warning` is also used for the `plugins` and `extensions` commands to
   indicate that a matching identifier was not found.
 
-The scheme to use for return codes can be controled using either the
+The scheme to use for return codes can be controlled using either the
 `mode.return_code_scheme` configuration value or the `--return-code-scheme`
 command line argument.
 
