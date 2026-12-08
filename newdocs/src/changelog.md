@@ -102,6 +102,10 @@
 - [Issue 1760](https://github.com/jackdewinter/pymarkdown/issues/1760)
     - Fixed issue with parsing an image element within the label of a link
       element, where the link element included newlines.
+- [Issue 1762](https://github.com/jackdewinter/pymarkdown/issues/1762)
+    - Fixed issue where Rule Plugins Md027 and Md030 were counting twice,
+      the number of newlines for links and images where there were newlines
+      in the label portion of the token
 - [Issue 1769](https://github.com/jackdewinter/pymarkdown/issues/1769)
     - Fixed issue where table processing was being improperly kicked off from
       within an html block.

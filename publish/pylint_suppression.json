@@ -430,7 +430,9 @@
         "pymarkdown/plugins/utils/__init__.py": {},
         "pymarkdown/plugins/utils/container_token_manager.py": {},
         "pymarkdown/plugins/utils/leading_space_index_tracker.py": {},
-        "pymarkdown/plugins/utils/list_tracker.py": {},
+        "pymarkdown/plugins/utils/list_tracker.py": {
+            "too-many-instance-attributes": 1
+        },
         "pymarkdown/return_code_helper.py": {},
         "pymarkdown/tokens/__init__.py": {},
         "pymarkdown/tokens/atx_heading_markdown_token.py": {
@@ -594,7 +596,7 @@
         "pymarkdown/version_helper.py": {}
     },
     "disables-by-name": {
-        "too-many-instance-attributes": 34,
+        "too-many-instance-attributes": 35,
         "too-many-public-methods": 5,
         "too-many-arguments": 277,
         "too-few-public-methods": 57,
