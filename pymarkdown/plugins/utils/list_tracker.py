@@ -15,6 +15,7 @@ from pymarkdown.tokens.reference_markdown_token import ReferenceMarkdownToken
 from pymarkdown.tokens.text_markdown_token import TextMarkdownToken
 
 
+# pylint: disable=too-many-instance-attributes
 class ListTracker:
     """
     Class to help rules keep track of lists.
@@ -29,6 +30,7 @@ class ListTracker:
         self.__current_list_tokens: Dict[int, MarkdownToken] = {}
 
         self.__was_last_blank_line: bool = False
+        self.__within_link: bool = False
 
     def starting_new_file(self) -> None:
         """
@@ -41,6 +43,7 @@ class ListTracker:
         self.__list_adjustments = {}
         self.__current_list_tokens = {}
         self.__was_last_blank_line = False
+        self.__within_link = False
 
     def next_token(self, token: MarkdownToken) -> None:
         """
@@ -51,6 +54,10 @@ class ListTracker:
         # blank line on its own... EXCEPT if it is not followed by an inline.
         list_stack_length = len(self.__list_stack)
         x = True
+        if token.is_inline_link:
+            self.__within_link = True
+        elif token.is_inline_link_end:
+            self.__within_link = False
         if self.__was_last_blank_line and not token.is_end_token:
             if not token.is_container and list_stack_length:
                 self.__line_count[list_stack_length] += 1
@@ -58,6 +65,8 @@ class ListTracker:
             self.__was_last_blank_line = False
         if token.is_blank_line:
             self.__was_last_blank_line = True
+        elif self.__within_link and not token.is_inline_link:
+            x = False
 
         if list_stack_length and x:
             self.__line_count[list_stack_length] += self.__count_newlines_in_token(
@@ -177,3 +186,6 @@ class ListTracker:
                 code_span_token.trailing_whitespace,
             )
         return newlines_in_text_token
+
+
+# pylint: enable=too-many-instance-attributes
