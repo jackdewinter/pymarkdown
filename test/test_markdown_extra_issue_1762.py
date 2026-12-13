@@ -1,7 +1,7 @@
 """
 Extra tests.
 
-https://github.com/jackdewinter/pymarkdown/issues/1772
+https://github.com/jackdewinter/pymarkdown/issues/1762
 
 """
 

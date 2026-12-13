@@ -1819,6 +1819,14 @@
             "elapsedTimeInMilliseconds": 0
         },
         {
+            "name": "test.test_markdown_extra_issue_1756",
+            "totalTests": 61,
+            "failedTests": 0,
+            "errorTests": 0,
+            "skippedTests": 9,
+            "elapsedTimeInMilliseconds": 0
+        },
+        {
             "name": "test.test_markdown_extra_issue_1760",
             "totalTests": 25,
             "failedTests": 0,

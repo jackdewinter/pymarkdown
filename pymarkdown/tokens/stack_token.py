@@ -646,6 +646,7 @@ class TableBlockStackToken(StackToken):
             BlockQuoteMarkdownToken
         ] = None
         self.copy_of_token_stack: Optional[List[StackToken]] = None
+        self.new_list_item_index: int = -1
 
         self.x1_token: Optional[MarkdownToken] = None
         self.copy_of_x1_token: Optional[MarkdownToken] = None
