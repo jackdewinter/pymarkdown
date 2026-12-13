@@ -398,6 +398,34 @@ class TableBlockHelper:
             ">>table_stack_token>>copy_of_token_stack:$:",
             table_stack_token.copy_of_token_stack,
         )
+
+        did_second_removal, last_removed_token = (
+            TableBlockHelper.__prepare_for_requeue_reset_document_and_stack_part_1(
+                parser_state, original_stack_depth, table_stack_token
+            )
+        )
+
+        ## Different from LRD.
+        TableBlockHelper.__prepare_for_requeue_reset_document_and_stack_part_2(
+            parser_state,
+            original_document_depth,
+            did_second_removal,
+            last_removed_token,
+        )
+
+        TableBlockHelper.__prepare_for_requeue_reset_document_and_stack_part_3(
+            parser_state, table_stack_token
+        )
+        ## Different from LRD.
+
+        POGGER.debug(">>XXXXXX>>token_document(after):$:", parser_state.token_document)
+
+    @staticmethod
+    def __prepare_for_requeue_reset_document_and_stack_part_1(
+        parser_state: ParserState,
+        original_stack_depth: int,
+        table_stack_token: TableBlockStackToken,
+    ) -> Tuple[bool, Optional[MarkdownToken]]:
         last_removed_token = None
         did_second_removal = False
         if len(parser_state.token_stack) >= original_stack_depth:
@@ -420,8 +448,15 @@ class TableBlockHelper:
             ), "Token must be defined by now."
             parser_state.token_stack.extend(table_stack_token.copy_of_token_stack)
         POGGER.debug(">>XXXXXX>>token_stack(after):$:", parser_state.token_stack)
+        return did_second_removal, last_removed_token
 
-        ## Different from LRD.
+    @staticmethod
+    def __prepare_for_requeue_reset_document_and_stack_part_2(
+        parser_state: ParserState,
+        original_document_depth: int,
+        did_second_removal: bool,
+        last_removed_token: Optional[MarkdownToken],
+    ) -> None:
         POGGER.debug(">>XXXXXX>>original_document_depth:$:", original_document_depth)
         POGGER.debug(
             ">>XXXXXX>>token_document_depth:$:",
@@ -438,8 +473,29 @@ class TableBlockHelper:
                 del parser_state.token_document[-1]
                 if not did_second_removal and this_removed_token == last_removed_token:
                     break
-        ## Different from LRD.
-        POGGER.debug(">>XXXXXX>>token_document(after):$:", parser_state.token_document)
+
+    @staticmethod
+    def __prepare_for_requeue_reset_document_and_stack_part_3(
+        parser_state: ParserState, table_stack_token: TableBlockStackToken
+    ) -> None:
+        if len(parser_state.token_document) > table_stack_token.new_list_item_index > 0:
+            TableBlockHelper.__reset_document_remove_document_token(parser_state)
+            while (
+                len(parser_state.token_document) > table_stack_token.new_list_item_index
+            ):
+                TableBlockHelper.__reset_document_remove_document_token(parser_state)
+
+    @staticmethod
+    def __reset_document_remove_document_token(parser_state: ParserState) -> None:
+
+        last_markdown_token = parser_state.token_document[-1]
+        last_markdown_token_from_stack = parser_state.token_stack[
+            -1
+        ].matching_markdown_token
+
+        del parser_state.token_document[-1]
+        if last_markdown_token == last_markdown_token_from_stack:
+            del parser_state.token_stack[-1]
 
     # pylint: disable=too-many-arguments
     @staticmethod

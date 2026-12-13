@@ -806,6 +806,36 @@ class TableBlockContinuationHelper:
                 "__xx_multiple_fix_bleading_spaces>>block_token>>$", list_token
             )
 
+    @staticmethod
+    def __add_line_for_table_continuation_create_token(
+        parser_state: ParserState,
+        position_marker: PositionMarker,
+        extracted_whitespace: str,
+        original_stack_depth: int,
+        original_document_depth: int,
+    ) -> TableBlockStackToken:
+        POGGER.debug(">>original_stack_depth>:$:<", original_stack_depth)
+        POGGER.debug(">>original_document_depth>:$:<", original_document_depth)
+
+        POGGER.debug(">>parse_table>>marking start")
+        new_token = TableBlockStackToken(extracted_whitespace, position_marker)
+        parser_state.token_stack.append(new_token)
+
+        eligible_start_index = original_document_depth
+        if (
+            eligible_start_index < len(parser_state.token_document)
+            and parser_state.token_document[eligible_start_index].is_end_token
+        ):
+            eligible_start_index += 1
+        eligible_end_index = len(parser_state.token_document) - 1
+
+        for next_index in range(eligible_start_index, eligible_end_index + 1):
+            if parser_state.token_document[next_index].is_new_list_item:
+                new_token.new_list_item_index = next_index
+                break
+
+        return new_token
+
     # pylint: disable=too-many-arguments
     @staticmethod
     def __add_line_for_table_continuation(
@@ -824,14 +854,16 @@ class TableBlockContinuationHelper:
 
         line_to_store = remaining_line_to_parse
         if not was_started:
-            POGGER.debug(">>original_stack_depth>:$:<", original_stack_depth)
-            POGGER.debug(">>original_document_depth>:$:<", original_document_depth)
+            new_token = TableBlockContinuationHelper.__add_line_for_table_continuation_create_token(
+                parser_state,
+                position_marker,
+                extracted_whitespace,
+                original_stack_depth,
+                original_document_depth,
+            )
 
-            POGGER.debug(">>parse_table>>marking start")
-            new_token = TableBlockStackToken(extracted_whitespace, position_marker)
-            parser_state.token_stack.append(new_token)
-            new_token.original_stack_depth = original_stack_depth
             new_token.original_document_depth = original_document_depth
+            new_token.original_stack_depth = original_stack_depth
 
             new_token.last_block_quote_stack_token = (
                 parser_state.last_block_quote_stack_token
