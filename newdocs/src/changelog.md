@@ -10,6 +10,28 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Added
 
+- None
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Fixed
+
+- None
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Changed
+
+- None
+
+## Version 0.9.43 - 2026-12-13
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Notes
+
+- None
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Added
+
 - [Issue 1751](https://github.com/jackdewinter/pymarkdown/issues/1751)
     - Added `include_pragmas` flag for Md012 that allows it to treat
       pragmas as real text in its blank line calculations
