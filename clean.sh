@@ -91,9 +91,10 @@ show_usage() {
 	echo "  -p,--pylint-only        Only run pylint checks and exit."
 	echo "  -sh,--shellcheck-only   Only run shellcheck checks and exit."
 	echo "  -s,--sourcery-only      Only run sourcery checks and exit."
-	echo "  -nosh,--no-shellcheck  	Do not run any shellcheck checks."
+	echo "  -u,--upgrades-only      Only run upgrade checks and exit."
+	echo "  -nosh,--no-shellcheck   Do not run any shellcheck checks."
 	echo "  -ns,--no-sourcery       Do not run any sourcery checks."
-	echo "  -nu,--no-upgrades       Do not run checks for upgrades."
+	echo "  -nu,--no-upgrades       Do not run upgrade checks."
 	echo "  --perf                  Collect standard performance metrics."
 	echo "  --perf-only             Only collect standard performance metrics."
 	echo "  -x,--debug              Display debug information about the script as it executes."
@@ -115,6 +116,7 @@ parse_command_line() {
 	PYLINT_ONLY_MODE=0
 	SOURCERY_ONLY_MODE=0
 	SHELLCHECK_ONLY_MODE=0
+	UPGRADES_ONLY_MODE=0
 	NO_SOURCERY_MODE=0
 	NO_SHELLCHECK_MODE=0
 	NO_UPGRADE_MODE=0
@@ -133,6 +135,14 @@ parse_command_line() {
 			fi
 			shift
 			;;
+		-np | --no-publish)
+			PUBLISH_MODE=0
+			shift
+			;;
+		-nw | --no-workers)
+			WORKERS_MODE=
+			shift
+			;;
 		-m | --mypy-only)
 			MYPY_ONLY_MODE=1
 			shift
@@ -141,32 +151,28 @@ parse_command_line() {
 			PYLINT_ONLY_MODE=1
 			shift
 			;;
-		-np | --no-publish)
-			PUBLISH_MODE=0
-			shift
-			;;
-		-ns | --no-sourcery)
-			NO_SOURCERY_MODE=1
-			shift
-			;;
-		-nosh | --no-shellcheck)
-			NO_SHELLCHECK_MODE=1
-			shift
-			;;
-		-nu | --no-upgrades)
-			NO_UPGRADE_MODE=1
-			shift
-			;;
-		-nw | --no-workers)
-			WORKERS_MODE=
+		-sh | --shellcheck-only)
+			SHELLCHECK_ONLY_MODE=1
 			shift
 			;;
 		-s | --sourcery-only)
 			SOURCERY_ONLY_MODE=1
 			shift
 			;;
-		-sh | --shellcheck-only)
-			SHELLCHECK_ONLY_MODE=1
+		-u | --upgrades-only)
+			UPGRADES_ONLY_MODE=1
+			shift
+			;;
+		-nosh | --no-shellcheck)
+			NO_SHELLCHECK_MODE=1
+			shift
+			;;
+		-ns | --no-sourcery)
+			NO_SOURCERY_MODE=1
+			shift
+			;;
+		-nu | --no-upgrades)
+			NO_UPGRADE_MODE=1
 			shift
 			;;
 		--perf)
@@ -212,9 +218,19 @@ parse_command_line() {
 		echo "{Script's no-shellcheck mode has precedence over the script's shellcheck-only mode. Disabling shellcheck only mode.}"
 		SHELLCHECK_ONLY_MODE=0
 	fi
+	if [[ ${NO_UPGRADE_MODE} -ne 0 ]] && [[ ${UPGRADES_ONLY_MODE} -ne 0 ]]; then
+		echo "{Script's no-upgrades mode has precedence over the script's upgrades-only mode. Disabling upgrades only mode.}"
+		UPGRADES_ONLY_MODE=0
+	fi
 
-	if [[ ${SOURCERY_ONLY_MODE} -ne 0 ]] && [[ ${PYLINT_ONLY_MODE} -ne 0 ]] && [[ ${MYPY_ONLY_MODE} -ne 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]] && [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
-		echo "Options '--perf-only', '-p,--pylint-only', '-m,--mypy-only', '-sh,--shellcheck-only', and '-s,--sourcery-only' conflict with each other.  Please choose one and try again."
+	if [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]] &&
+		[[ ${MYPY_ONLY_MODE} -ne 0 ]] &&
+		[[ ${PYLINT_ONLY_MODE} -ne 0 ]] &&
+		[[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]] &&
+		[[ ${SOURCERY_ONLY_MODE} -ne 0 ]] &&
+		[[ ${UPGRADES_ONLY_MODE} -ne 0 ]] \
+		; then
+		echo "Options '--perf-only', '-m,--mypy-only', '-p,--pylint-only', '-sh,--shellcheck-only', '-s,--sourcery-only', and '-u,--upgrades-only' conflict with each other.  Please choose one and try again."
 		exit 1
 	fi
 }
@@ -437,7 +453,7 @@ start_process
 
 load_properties_from_file
 
-if ! python.exe -m pip install --upgrade pip >"${TEMP_FILE}" 2>&1; then
+if ! python -m pip install --upgrade pip >"${TEMP_FILE}" 2>&1; then
 	cat "${TEMP_FILE}"
 	complete_process 1 "{Cannot ensure pip has been upgraded.  Please check your Python installation and try again.}"
 fi
@@ -449,15 +465,15 @@ fi
 
 verify_and_install_dependencies
 
-if [[ ${SOURCERY_ONLY_MODE} -eq 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
+if [[ ${SOURCERY_ONLY_MODE} -eq 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]] && [[ ${UPGRADES_ONLY_MODE} -eq 0 ]]; then
 	execute_pre_commit
 
-	if [[ ${MYPY_ONLY_MODE} -ne 0 ]] || [[ ${PYLINT_ONLY_MODE} -ne 0 ]] || [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
+	if [[ ${MYPY_ONLY_MODE} -ne 0 ]] || [[ ${PYLINT_ONLY_MODE} -ne 0 ]] || [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]] || [[ ${UPGRADES_ONLY_MODE} -ne 0 ]]; then
 		complete_process 0
 	fi
 fi
 
-if [[ ${NO_SOURCERY_MODE} -ne 0 ]] || [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]]; then
+if [[ ${NO_SOURCERY_MODE} -ne 0 ]] || [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]] || [[ ${UPGRADES_ONLY_MODE} -ne 0 ]]; then
 	echo "{Skipping Sourcery static analyzer by request.}"
 else
 	if load_sourcery_configuration; then
@@ -470,16 +486,20 @@ else
 fi
 
 if [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
-	analyze_pylint_suppressions
+	if [[ ${UPGRADES_ONLY_MODE} -eq 0 ]]; then
+		analyze_pylint_suppressions
 
-	find_unused_pylint_suppressions
+		find_unused_pylint_suppressions
+	fi
 
 	look_for_upgrades
 
-	execute_test_suite
+	if [[ ${UPGRADES_ONLY_MODE} -eq 0 ]]; then
+		execute_test_suite
 
-	if ! ./package-release.sh; then
-		complete_process 1 "{Packaging of the project failed.}"
+		if ! ./package-release.sh; then
+			complete_process 1 "{Packaging of the project failed.}"
+		fi
 	fi
 
 	# if ! pipenv run pyroma -n 10 . >"${TEMP_FILE}" 2>&1; then
