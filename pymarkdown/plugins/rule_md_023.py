@@ -241,9 +241,10 @@ class RuleMd023(RulePlugin):
         next_split_text = split_text[split_index]
 
         if context.in_fix_mode:
-            if next_split_text and ParserHelper.is_character_replacement_marker(
+            # Replacement markers can also encode heading text, such as &quot;.
+            if ParserHelper.is_character_replacement_marker(
                 next_split_text, 0
-            ):
+            ) and ParserHelper.is_character_at_index_whitespace(next_split_text, 1):
                 start_index, _, end_index = ParserHelper.get_replacement_indices(
                     next_split_text, 0
                 )
