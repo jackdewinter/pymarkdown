@@ -1,70 +1,23 @@
 #!/usr/bin/env bash
 
-# Set the script mode to "strict".
-# http://redsymbol.net/articles/unofficial-bash-strict-mode/ without the fail fast.
-set -uo pipefail
+# Common script setup.
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+source "${SCRIPT_DIR}"/common.sh
+perform_common_sh_initialization "Batch profiling of application" 1
 
 # Set up any project based local script variables.
-SCRIPT_NAME=$(basename -- "${BASH_SOURCE[0]}")
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-TEMP_FILE=$(mktemp /tmp/"${SCRIPT_NAME}".XXXXXXXXX)
-
-SCRIPT_TITLE="Batch profiling of application"
-
-# Perform any cleanup required by the script.
-# shellcheck disable=SC2329
-cleanup_function() {
-
-	# If the temp file was used, get rid of it.
-	if [ -f "${TEMP_FILE}" ]; then
-		rm "${TEMP_FILE}"
-	fi
-
-	# Restore the current directory.
-	popd >/dev/null 2>&1 || exit
-}
-
-# Start the main part of the script off with a title.
-start_process() {
-	if [ "${VERBOSE_MODE}" -ne 0 ]; then
-		echo "Saving current directory prior to execution."
-	fi
-	if ! pushd "${SCRIPT_DIR}" >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Script cannot save the current directory before proceeding."
-	fi
-
-	trap cleanup_function EXIT
-
-	if [ "${VERBOSE_MODE}" -ne 0 ]; then
-		echo "${SCRIPT_TITLE}..."
-	fi
-}
-
-# Simple function to stop the process with information about why it stopped.
-complete_process() {
-	local SCRIPT_RETURN_CODE=${1}
-	local COMPLETE_REASON=${2:-}
-
-	if [ -n "${COMPLETE_REASON}" ]; then
-		echo "${COMPLETE_REASON}"
-	fi
-
-	if [ "${SCRIPT_RETURN_CODE}" -ne 0 ]; then
-		echo "${SCRIPT_TITLE} failed."
-	else
-		if [ "${VERBOSE_MODE}" -ne 0 ]; then
-			echo "${SCRIPT_TITLE} succeeded."
-		fi
-	fi
-
-	exit "${SCRIPT_RETURN_CODE}"
-}
+RAW_PROFILE_FILE="${SCRIPT_DIR}/p0.prof"
 
 # Give the user hints on how the script can be used.
 show_usage() {
-	local SCRIPT_NAME=$0
+	local return_code_to_use=${1:-1}
+	local message_to_write_to_stderr=${2:-}
 
+	if [[ -n "${message_to_write_to_stderr}" ]]; then
+		error_echo "${message_to_write_to_stderr}"
+	fi
+
+	echo ""
 	echo "Usage:"
 	echo "  $(basename "${SCRIPT_NAME}") [flags]"
 	echo ""
@@ -90,7 +43,9 @@ show_usage() {
 	echo "    $(basename "${SCRIPT_NAME}") -s 10 -e 15 --count 2"
 	echo "  To run a series of tests, only 10 and 15 repeats, twice:"
 	echo "    $(basename "${SCRIPT_NAME}") -l 10_15 --count 2"
-	exit 1
+	echo ""
+
+	exit "${return_code_to_use}"
 }
 
 # Parse the command line.
@@ -105,55 +60,44 @@ parse_command_line() {
 	NUM_MINIMUM=1
 	NUM_MAXIMUM=2
 	ALTERNATE_REPEAT_LIST=
-	PARAMS=()
 	while (("$#")); do
 		case "${1}" in
 		-s | --start)
 			if [ -z "${2:-}" ]; then
-				echo "Error: Argument ${1} must be followed by the number of repeats to start at." >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} must be followed by the number of repeats to start at."
 			fi
 			NUM_MINIMUM=$2
 			if ! [[ ${NUM_MINIMUM} =~ ^[1-9][0-9]*$ ]]; then
-				echo "${NUM_MINIMUM} is not an integer"
-				echo "Error: Argument ${1} is not followed by a valid number: ${NUM_MINIMUM}" >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} is not followed by a valid integer: ${NUM_MINIMUM}"
 			fi
 			shift
 			shift
 			;;
 		-e | --end)
 			if [ -z "${2:-}" ]; then
-				echo "Error: Argument ${1} must be followed by the number of repeats to start at." >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} must be followed by the number of repeats to start at."
 			fi
 			NUM_MAXIMUM=${2}
 			if ! [[ ${NUM_MAXIMUM} =~ ^[1-9][0-9]*$ ]]; then
-				echo "${NUM_MAXIMUM} is not an integer"
-				echo "Error: Argument ${1} is not followed by a valid number: ${NUM_MAXIMUM}" >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} is not followed by a valid integer: ${NUM_MAXIMUM}"
 			fi
 			shift
 			shift
 			;;
 		-c | --count)
 			if [ -z "${2:-}" ]; then
-				echo "Error: Argument ${1} must be followed by the number of series to execute." >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} must be followed by the number of series to execute."
 			fi
 			NUM_COUNT=$2
 			if ! [[ ${NUM_COUNT} =~ ^[1-9][0-9]*$ ]]; then
-				echo "${NUM_COUNT} is not an integer"
-				echo "Error: Argument ${1} is not followed by a valid number: ${NUM_COUNT}" >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} is not followed by a valid integer: ${NUM_COUNT}"
 			fi
 			shift
 			shift
 			;;
 		-l | --list)
 			if [ -z "${2:-}" ]; then
-				echo "Error: Argument ${1} must be followed by a list of repeat counts." >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} must be followed by a list of repeat counts."
 			fi
 			ALTERNATE_REPEAT_LIST=${2}
 			shift
@@ -161,8 +105,7 @@ parse_command_line() {
 			;;
 		-t | --tag)
 			if [ -z "${2:-}" ]; then
-				echo "Error: Argument ${1} must be followed by the tag to use." >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} must be followed by the tag to use."
 			fi
 			TEST_SERIES_TAG=${2}
 			shift
@@ -185,109 +128,118 @@ parse_command_line() {
 			shift
 			;;
 		-h | --help)
-			show_usage
+			show_usage 0
 			;;
 		-*) # unsupported flags
-			echo "Error: Unsupported flag ${1}" >&2
-			show_usage
+			show_usage 1 "Error: Unsupported flag '${1}'."
 			;;
-		*) # preserve positional arguments
-			PARAMS+=("$1")
-			shift
+		*) # unsupported positional arguments
+			show_usage 1 "Error: Unsupported positional argument '${1}'."
 			;;
 		esac
 	done
+}
 
-	if [[ ${DEBUG_MODE} -ne 0 ]]; then
-		set -x
+invoke_perf_sample_script() {
+
+	echo "  Repeat Count: ${REPEAT_COUNT}"
+	if ! "${SCRIPT_DIR}/perf_sample.sh" "${PERF_SAMPLE_ARGS[@]}" --repeats "${REPEAT_COUNT}" -c "${DEST_CSV_FILE}" >"${TEMP_FILE}" 2>&1; then
+		cat_temp_file_and_complete_process 1 "Executing profile run for ${REPEAT_COUNT} repeats failed."
 	fi
 }
 
-# Parse any command line values.
-parse_command_line "$@"
+generate_statistics() {
 
-# Clean entrance into the script.
-start_process
-
-# Determine whether the output files will be written to and make sure that the directory exists.
-if [[ -n ${TEST_SERIES_TAG} ]]; then
-	DEST_CSV_FILE="build/series-${TEST_SERIES_TAG}.csv"
-	DEST_STATS_FILE="build/series-${TEST_SERIES_TAG}.json"
-else
-	DEST_CSV_FILE=build/series.csv
-	DEST_STATS_FILE="build/series.json"
-fi
-RAW_PROFILE_FILE="${SCRIPT_DIR}/p0.prof"
-
-if ! mkdir -p "$(dirname "${DEST_CSV_FILE}")" >"${TEMP_FILE}" 2>&1; then
-	cat "${TEMP_FILE}"
-	complete_process 1 "{Creating test report directory failed.}"
-fi
-rm "${DEST_CSV_FILE}" >/dev/null 2>&1
-
-# Set up so we can pass the '--no-rules' argument to the perf_sample.sh script.
-PERF_SAMPLE_ARGS=()
-if [[ ${NO_RULES_MODE} -ne 0 ]]; then
-	PERF_SAMPLE_ARGS=("--no-rules")
-fi
-
-# If asked to only clear the python cache for the first sample, do so before
-# any samples are taken, and make sure any following calls do not clear the cache.
-if [[ ${ONLY_FIRST} -ne 0 ]]; then
-	if ! "${SCRIPT_DIR}/perf_sample.sh" --repeats 1 >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Executing warmup run before series failed."
+	echo "Generating performance statistics for last sample with ${REPEAT_COUNT} repeats."
+	if ! ${LOCAL_PIPENV_PATH} run ${LOCAL_INSIDE_PIPENV_PYTHON_PATH} -c "import pstats; p = pstats.Stats('p0.prof'); p.sort_stats('tottime'), p.print_stats(20);" >"${TEMP_FILE}"; then
+		cat_temp_file_and_complete_process 1 "Generating raw performance statistics failed."
 	fi
-	PERF_SAMPLE_ARGS+=("--no-clear-cache")
-fi
+	if ! ${LOCAL_PIPENV_PATH} run ${LOCAL_INSIDE_PIPENV_PYTHON_PATH} utils/summarize_profile.py "${TEMP_FILE}" >"${DEST_STATS_FILE}"; then
+		cat_temp_file_and_complete_process 1 "Generating curated performance statistics failed."
+	fi
 
-# Repeat the samples NUM_COUNT times.
-for i in $(seq "${NUM_COUNT}"); do
-	echo "Times Through Series: ${i}"
+	echo ""
+	echo "CSV file '${DEST_CSV_FILE}' written with sample timings."
+	echo "RAW performance file located at '${RAW_PROFILE_FILE}'."
+	echo "JSON file '${DEST_STATS_FILE}' written with sample timings."
+}
+
+perform_tests() {
 
 	# If a comma separated repeat list, cycle through it...
 	if [[ -n ${ALTERNATE_REPEAT_LIST} ]]; then
 
 		IFS=',' read -r -a repeat_array <<<"${ALTERNATE_REPEAT_LIST}"
 		for REPEAT_COUNT in "${repeat_array[@]}"; do
-
-			echo "  Repeat Count: ${REPEAT_COUNT}"
-			if ! "${SCRIPT_DIR}/perf_sample.sh" "${PERF_SAMPLE_ARGS[@]}" --repeats "${REPEAT_COUNT}" -c "${DEST_CSV_FILE}" >"${TEMP_FILE}" 2>&1; then
-				cat "${TEMP_FILE}"
-				complete_process 1 "Executing profile run for ${REPEAT_COUNT} repeats failed."
-			fi
-
+			invoke_perf_sample_script
 		done
 
 	# ... otherwise, do a simple loop.
 	else
 		REPEAT_COUNT=${NUM_MINIMUM}
-		while [ "${REPEAT_COUNT}" -le "${NUM_MAXIMUM}" ]; do
-
-			echo "  Repeat Count: ${REPEAT_COUNT}"
-			if ! "${SCRIPT_DIR}/perf_sample.sh" "${PERF_SAMPLE_ARGS[@]}" --repeats "${REPEAT_COUNT}" -c "${DEST_CSV_FILE}" >"${TEMP_FILE}" 2>&1; then
-				cat "${TEMP_FILE}"
-				complete_process 1 "Executing profile run for ${REPEAT_COUNT} repeats failed."
-			fi
-
+		while [[ "${REPEAT_COUNT}" -le "${NUM_MAXIMUM}" ]]; do
+			invoke_perf_sample_script
 			((REPEAT_COUNT++))
 		done
 	fi
+}
+
+setup_perf_sample_arguments() {
+
+	# Set up so we can pass the '--no-rules' argument to the perf_sample.sh script.
+	PERF_SAMPLE_ARGS=()
+	if [[ ${NO_RULES_MODE} -ne 0 ]]; then
+		PERF_SAMPLE_ARGS=("--no-rules")
+	fi
+
+	# If asked to only clear the python cache for the first sample, do so before
+	# any samples are taken, and make sure any following calls do not clear the cache.
+	if [[ ${ONLY_FIRST} -ne 0 ]]; then
+		if ! "${SCRIPT_DIR}/perf_sample.sh" --repeats 1 >"${TEMP_FILE}" 2>&1; then
+			cat_temp_file_and_complete_process 1 "Executing warmup run before series failed."
+		fi
+		PERF_SAMPLE_ARGS+=("--no-clear-cache")
+	fi
+}
+
+setup_output_files_and_locations() {
+
+	# Determine where the output files will be written to and make sure that the directory exists.
+	if [[ -n ${TEST_SERIES_TAG} ]]; then
+		DEST_CSV_FILE="build/series-${TEST_SERIES_TAG}.csv"
+		DEST_STATS_FILE="build/series-${TEST_SERIES_TAG}.json"
+	else
+		DEST_CSV_FILE=build/series.csv
+		DEST_STATS_FILE="build/series.json"
+	fi
+
+	if ! mkdir -p "$(dirname "${DEST_CSV_FILE}")" >"${TEMP_FILE}" 2>&1; then
+		cat_temp_file_and_complete_process 1 "{Creating test report directory failed.}"
+	fi
+	if [[ -f "${DEST_CSV_FILE}" ]]; then
+		if ! rm "${DEST_CSV_FILE}" >/dev/null 2>&1; then
+			cat_temp_file_and_complete_process 1 "{Removing target CSC file '${DEST_CSV_FILE}' failed.}"
+		fi
+	fi
+}
+
+# Parse any command line values and start the main script processing.
+parse_command_line "$@"
+start_process 0
+
+# Main body of the script.
+
+setup_output_files_and_locations
+
+setup_perf_sample_arguments
+
+# Repeat the samples NUM_COUNT times.
+for i in $(seq "${NUM_COUNT}"); do
+	echo "Times Through Series: ${i}"
+	perform_tests
 done
 
-echo "Generating performance statistics for last sample with ${REPEAT_COUNT} repeats."
-if ! pipenv run python -c "import pstats; p = pstats.Stats('p0.prof'); p.sort_stats('tottime'), p.print_stats(20);" >"${TEMP_FILE}"; then
-	cat "${TEMP_FILE}"
-	complete_process 1 "Generating raw performance statistics failed."
-fi
-if ! pipenv run python utils/summarize_profile.py "${TEMP_FILE}" >"${DEST_STATS_FILE}"; then
-	cat "${TEMP_FILE}"
-	complete_process 1 "Generating curated performance statistics failed."
-fi
+generate_statistics
 
-echo ""
-echo "CSV file '${DEST_CSV_FILE}' written with sample timings."
-echo "RAW performance file located at '${RAW_PROFILE_FILE}'."
-echo "JSON file '${DEST_STATS_FILE}' written with sample timings."
-
+# Normal exit from the script.
 complete_process 0

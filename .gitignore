@@ -143,3 +143,4 @@ perf/deployed_performance_tests.txt
 
 # Testing gitignore support
 *.abc
+local.properties

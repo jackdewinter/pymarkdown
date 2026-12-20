@@ -20,7 +20,8 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
 
-- None
+- [Issue 1784](https://github.com/jackdewinter/pymarkdown/issues/1784)
+    - Brought scripts into sync with each other
 
 ## Version 0.9.43 - 2026-12-13
 

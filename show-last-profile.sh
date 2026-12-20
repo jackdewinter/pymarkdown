@@ -1,20 +1,25 @@
 #!/usr/bin/env bash
 
-# Set the script mode to "strict".
-# http://redsymbol.net/articles/unofficial-bash-strict-mode/ without the fail fast.
-set -uo pipefail
+# Common script setup.
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+source "${SCRIPT_DIR}"/common.sh
+perform_common_sh_initialization "no title" 1
 
 # Set up any project based local script variables.
-SCRIPT_NAME=$(basename -- "${BASH_SOURCE[0]}")
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-
 PROFILE_PATH="${SCRIPT_DIR}/p0.prof"
 
 # Give the user hints on how the script can be used.
 show_usage() {
+	local return_code_to_use=${1:-1}
+	local message_to_write_to_stderr=${2:-}
 
+	if [[ -n "${message_to_write_to_stderr}" ]]; then
+		error_echo "${message_to_write_to_stderr}"
+	fi
+
+	echo ""
 	echo "Usage:"
-	echo "  ${SCRIPT_NAME} [flags]"
+	echo "  $(basename "${SCRIPT_NAME}") [flags]"
 	echo ""
 	echo "Summary:"
 	echo "  Shows the last performance-timing profile taken by one of the 'perf_*.sh' scripts."
@@ -23,14 +28,14 @@ show_usage() {
 	echo "  -x,--debug              Display debug information about the script as it executes."
 	echo "  -h,--help               Display this help text."
 	echo ""
-	exit 1
+
+	exit "${return_code_to_use}"
 }
 
 # Parse the command line.
 parse_command_line() {
 
 	DEBUG_MODE=0
-	PARAMS=()
 	while (("$#")); do
 		case "${1}" in
 		-x | --debug)
@@ -38,36 +43,29 @@ parse_command_line() {
 			shift
 			;;
 		-h | --help)
-			show_usage
+			show_usage 0
 			;;
 		-*) # unsupported flags
-			echo "Error: Unsupported flag ${1}" >&2
-			show_usage
+			show_usage 1 "Error: Unsupported flag '${1}'."
 			;;
-		*) # preserve positional arguments
-			PARAMS+=("${1}")
-			shift
+		*) # unsupported positional arguments
+			show_usage 1 "Error: Unsupported positional argument '${1}'."
 			;;
 		esac
 	done
-
-	if [[ ${DEBUG_MODE} -ne 0 ]]; then
-		set -x
-	fi
 }
 
-# Parse any command line values.
+# Parse any command line values and start the main script processing.
 parse_command_line "$@"
+start_process 0
 
 # Main body of the script.
 if ! [[ -f ${PROFILE_PATH} ]]; then
-	echo "Profile file '${PROFILE_PATH}' does not exist. Run one of the 'perf_*.sh' scripts first."
-	exit 1
+	complete_process 1 "Profile file '${PROFILE_PATH}' does not exist. Run one of the 'perf_*.sh' scripts first."
 fi
 
-if ! pipenv run snakeviz "${PROFILE_PATH}"; then
-	echo "Unable to execute the snakeviz visualizer on profile '${PROFILE_PATH}'."
-	exit 1
+if ! ${LOCAL_PIPENV_PATH} run snakeviz "${PROFILE_PATH}"; then
+	complete_process 1 "Unable to execute the snakeviz visualizer on profile '${PROFILE_PATH}'."
 fi
 
-exit 1
+complete_process 0
