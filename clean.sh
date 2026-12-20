@@ -1,82 +1,20 @@
 #!/usr/bin/env bash
 
-# Set the script mode to "strict".
-# http://redsymbol.net/articles/unofficial-bash-strict-mode/ without the fail fast.
-set -uo pipefail
-
-# Set up any project based local script variables.
-SCRIPT_NAME=$(basename -- "${BASH_SOURCE[0]}")
+# Common script setup.
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-TEMP_FILE=$(mktemp /tmp/"${SCRIPT_NAME}".XXXXXXXXX)
-TEMP_FILE2=$(mktemp /tmp/"${SCRIPT_NAME}".XXXXXXXXX)
-
-SCRIPT_TITLE="Analyzing project cleanliness"
-
-# Perform any cleanup required by the script.
-# shellcheck disable=SC2329
-cleanup_function() {
-
-	if [[ ${VERBOSE_MODE} -ne 0 ]]; then
-		echo "{Performing clean up for script '${SCRIPT_NAME}'.}"
-	fi
-
-	# If the temp file was used, get rid of it.
-	if [ -f "${TEMP_FILE}" ]; then
-		rm "${TEMP_FILE}"
-	fi
-	if [ -f "${TEMP_FILE2}" ]; then
-		rm "${TEMP_FILE2}"
-	fi
-
-	# Restore the current directory.
-	popd >/dev/null 2>&1 || exit
-}
-
-verbose_echo() {
-	echo_text=${1:-}
-
-	if [ "${VERBOSE_MODE}" -ne 0 ]; then
-		echo "${echo_text}"
-	fi
-}
-
-# Start the main part of the script off with a title.
-start_process() {
-	verbose_echo "${SCRIPT_TITLE}..."
-	verbose_echo ""
-	verbose_echo "{Saving current directory prior to execution.}"
-	if ! pushd "${SCRIPT_DIR}" >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Script cannot save the current directory before proceeding."
-	fi
-
-	trap cleanup_function EXIT
-}
-
-# Simple function to stop the process with information about why it stopped.
-complete_process() {
-	local SCRIPT_RETURN_CODE=${1}
-	local COMPLETE_REASON=${2:-}
-
-	if [ -n "${COMPLETE_REASON}" ]; then
-		echo "${COMPLETE_REASON}"
-	fi
-
-	if [ "${SCRIPT_RETURN_CODE}" -ne 0 ]; then
-		echo ""
-		echo "${SCRIPT_TITLE} failed."
-	else
-		verbose_echo ""
-		verbose_echo "${SCRIPT_TITLE} succeeded."
-	fi
-
-	exit "${SCRIPT_RETURN_CODE}"
-}
+source "${SCRIPT_DIR}"/common.sh
+perform_common_sh_initialization "Analyzing project cleanliness" 2
 
 # Give the user hints on how the script can be used.
 show_usage() {
-	local SCRIPT_NAME=$0
+	local return_code_to_use=${1:-1}
+	local message_to_write_to_stderr=${2:-}
 
+	if [[ -n "${message_to_write_to_stderr}" ]]; then
+		error_echo "${message_to_write_to_stderr}"
+	fi
+
+	echo ""
 	echo "Usage:"
 	echo "  $(basename "${SCRIPT_NAME}") [flags]"
 	echo ""
@@ -100,7 +38,8 @@ show_usage() {
 	echo "  -q,--quiet              Do not display detailed information during execution."
 	echo "  -h,--help               Display this help text."
 	echo ""
-	exit 1
+
+	exit "${return_code_to_use}"
 }
 
 # Parse the command line.
@@ -121,7 +60,6 @@ parse_command_line() {
 	FORCE_RESET_MODE=0
 	RESET_PYTHON_VERSION=
 	WORKERS_MODE=--workers
-	PARAMS=()
 	while (("$#")); do
 		case "$1" in
 		-f | --force-reset)
@@ -190,19 +128,13 @@ parse_command_line() {
 			show_usage
 			;;
 		-*) # unsupported flags
-			echo "Error: Unsupported flag ${1}" >&2
-			show_usage
+			show_usage "Error: Unsupported flag ${1}"
 			;;
-		*) # preserve positional arguments
-			PARAMS+=("${1}")
-			shift
+		*) # unsupported positional arguments
+			show_usage 1 "Error: Unsupported positional argument '${1}'."
 			;;
 		esac
 	done
-
-	if [[ ${DEBUG_MODE} -ne 0 ]]; then
-		set -x
-	fi
 
 	if [[ ${NO_SOURCERY_MODE} -ne 0 ]] && [[ ${SOURCERY_ONLY_MODE} -ne 0 ]]; then
 		echo "{Script's no-sourcery mode has precedence over the script's sourcery-only mode. Disabling sourcery only mode.}"
@@ -214,25 +146,8 @@ parse_command_line() {
 	fi
 
 	if [[ ${SOURCERY_ONLY_MODE} -ne 0 ]] && [[ ${PYLINT_ONLY_MODE} -ne 0 ]] && [[ ${MYPY_ONLY_MODE} -ne 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]] && [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
-		echo "Options '--perf-only', '-p,--pylint-only', '-m,--mypy-only', '-sh,--shellcheck-only', and '-s,--sourcery-only' conflict with each other.  Please choose one and try again."
+		error_echo "Options '--perf-only', '-p,--pylint-only', '-m,--mypy-only', '-sh,--shellcheck-only', and '-s,--sourcery-only' conflict with each other.  Please choose one and try again."
 		exit 1
-	fi
-}
-
-load_properties_from_file() {
-
-	verbose_echo "{Loading 'project.properties file'...}"
-	while IFS='=' read -r key_value; do
-		if [[ ${key_value} == \#* ]]; then
-			continue
-		fi
-		key=$(echo "${key_value}" | cut -d '=' -f1)
-		value=$(echo "${key_value}" | cut -d '=' -f2-)
-		export "${key}=${value}"
-	done <"${SCRIPT_DIR}/project.properties"
-
-	if [[ -z ${PYTHON_MODULE_NAME} ]]; then
-		complete_process 1 "Property 'PYTHON_MODULE_NAME' must be defined in the project.properties file."
 	fi
 }
 
@@ -240,6 +155,17 @@ verify_and_install_dependencies() {
 
 	verbose_echo ""
 	verbose_echo "{Verifying and installing dependencies.}"
+
+	verbose_echo "  {Verifying 'pip' and 'pipenv' up to date.}"
+	if ! ${LOCAL_PIP_PATH} install --upgrade pip >"${TEMP_FILE}" 2>&1; then
+		cat_temp_file_and_complete_process 1 "{Cannot ensure pip has been upgraded.  Please check your Python installation and try again.}"
+	fi
+
+	if ! ${LOCAL_PIP_PATH} install -U pipenv==2026.0.3 >"${TEMP_FILE}" 2>&1; then
+		cat_temp_file_and_complete_process 1 "{Cannot ensure pipenv has been upgraded.  Please check your Python installation and try again.}"
+	fi
+
+	verbose_echo "  {Verifying installation of packages and their correct versions.}"
 	INSTALL_ARGS=()
 	if [[ ${FORCE_RESET_MODE} -ne 0 ]]; then
 		INSTALL_ARGS+=("--force-reset")
@@ -255,8 +181,7 @@ verify_and_install_dependencies() {
 	else
 		# shellcheck disable=SC2068  # Double quote array expansions to avoid re-splitting elements.
 		if ! ./install_dependencies.sh ${INSTALL_ARGS[@]} >"${TEMP_FILE}" 2>&1; then
-			cat "${TEMP_FILE}"
-			complete_process 1 "{Verification (and installation) of dependencies failed.  Please check your Python installation and try again.}"
+			cat_temp_file_and_complete_process 1 "{Verification (and installation) of dependencies failed.  Please check your Python installation and try again.}"
 		fi
 	fi
 }
@@ -273,10 +198,9 @@ execute_pre_commit() {
 	elif [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
 		PRE_COMMIT_ARGS+=("shellcheck")
 	elif [[ ${NO_SHELLCHECK_MODE} -ne 0 ]]; then
-		if ! pipenv run python utils/remove_precommit_hook_ids.py "${TEMP_FILE}" >"${TEMP_FILE2}" 2>&1; then
+		if ! ${LOCAL_PIPENV_PATH} run ${LOCAL_INSIDE_PIPENV_PYTHON_PATH} utils/remove_precommit_hook_ids.py "${TEMP_FILE}" >"${TEMP_FILE2}" 2>&1; then
 			cat "${TEMP_FILE2}"
-			echo "Pre-commit file is not configured properly. Exitting"
-			exit 1
+			complete_process 1 "Pre-commit file is not configured properly. Exitting"
 		fi
 		PRE_COMMIT_ARGS+=("--config")
 		PRE_COMMIT_ARGS+=("${TEMP_FILE}")
@@ -284,7 +208,7 @@ execute_pre_commit() {
 	if [[ ${PUBLISH_MODE} -ne 0 ]]; then
 		PRE_COMMIT_ARGS+=("--all")
 	fi
-	if ! pipenv run pre-commit run "${PRE_COMMIT_ARGS[@]}"; then
+	if ! ${LOCAL_PIPENV_PATH} run pre-commit run "${PRE_COMMIT_ARGS[@]}"; then
 		complete_process 1 "{Executing pre-commit hooks on Python code failed.}"
 	fi
 	echo ""
@@ -324,18 +248,18 @@ load_sourcery_configuration() {
 execute_sourcery() {
 
 	verbose_echo "{Executing Sourcery static analyzer on Python code.}"
-	if ! pipenv run sourcery login --token "${SOURCERY_USER_KEY}"; then
+	if ! ${LOCAL_PIPENV_PATH} run sourcery login --token "${SOURCERY_USER_KEY}"; then
 		complete_process 1 "{Login to Sourcery failed.}"
 	fi
 
 	if [[ ${PUBLISH_MODE} -ne 0 ]]; then
 		verbose_echo "{  Executing Sourcery against full project contents.}"
-		if ! pipenv run sourcery review --check "${PYTHON_MODULE_NAME}"; then
+		if ! ${LOCAL_PIPENV_PATH} run sourcery review --check "${PYTHON_MODULE_NAME}"; then
 			complete_process 1 "{Executing Sourcery on Python code failed.}"
 		fi
 	else
 		verbose_echo "{  Executing Sourcery against changed project contents.}"
-		if ! pipenv run sourcery review --check "${PYTHON_MODULE_NAME}" --diff "git diff"; then
+		if ! ${LOCAL_PIPENV_PATH} run sourcery review --check "${PYTHON_MODULE_NAME}" --diff "git diff"; then
 			complete_process 1 "{Executing Sourcery on Python code failed.}"
 		fi
 	fi
@@ -344,7 +268,7 @@ execute_sourcery() {
 find_unused_pylint_suppressions() {
 
 	if [[ ${PYTHON_MODULE_NAME} == "pylint_utils" ]]; then
-		PYLINT_UTILS_SCRIPT_PATH=(python "${SCRIPT_DIR}/main.py")
+		PYLINT_UTILS_SCRIPT_PATH=("${LOCAL_PYTHON_PATH}" "${SCRIPT_DIR}/main.py")
 	else
 		PYLINT_UTILS_SCRIPT_PATH=(pylint_utils)
 	fi
@@ -362,7 +286,7 @@ find_unused_pylint_suppressions() {
 		verbose_echo "{Not executing pylint suppression checker on Python source code. No eligible Python files staged.}"
 	else
 		verbose_echo "{Executing pylint suppression checker on Python source code.}"
-		if ! pipenv run "${PYLINT_UTILS_SCRIPT_PATH[@]}" --ignore-path test/resources -s "${SCAN_FILES[@]}"; then
+		if ! ${LOCAL_PIPENV_PATH} run "${PYLINT_UTILS_SCRIPT_PATH[@]}" --ignore-path test/resources -s "${SCAN_FILES[@]}"; then
 			complete_process 1 "{Executing reporting of unused pylint suppressions in modified Python source code failed.}"
 		fi
 	fi
@@ -386,14 +310,14 @@ publish_analysis_results_if_requested() {
 analyze_pylint_suppressions() {
 
 	if [[ ${PYTHON_MODULE_NAME} == "pylint_utils" ]]; then
-		PYLINT_UTILS_SCRIPT_PATH=(python "${SCRIPT_DIR}/main.py")
+		PYLINT_UTILS_SCRIPT_PATH=("${LOCAL_PYTHON_PATH}" "${SCRIPT_DIR}/main.py")
 	else
 		PYLINT_UTILS_SCRIPT_PATH=(pylint_utils)
 	fi
 
-	echo ""
+	verbose_echo ""
 	verbose_echo "{Executing pylint utils analyzer on Python source code to verify suppressions and document them.}"
-	if ! pipenv run "${PYLINT_UTILS_SCRIPT_PATH[@]}" --recurse -r "${SCRIPT_DIR}/publish/pylint_suppression.json" "${PYTHON_MODULE_NAME}"; then
+	if ! ${LOCAL_PIPENV_PATH} run "${PYLINT_UTILS_SCRIPT_PATH[@]}" --recurse -r "${SCRIPT_DIR}/publish/pylint_suppression.json" "${PYTHON_MODULE_NAME}"; then
 		complete_process 1 "{Executing reporting of pylint suppressions in Python source code failed.}"
 	fi
 }
@@ -413,7 +337,7 @@ look_for_upgrades() {
 
 execute_test_suite() {
 
-	echo ""
+	verbose_echo ""
 	verbose_echo "{Executing unit tests on Python code.}"
 	if ! ./ptest.sh --coverage ${WORKERS_MODE}; then
 		complete_process 1 "{Executing application tests failed.}"
@@ -429,47 +353,31 @@ execute_performance_suite() {
 	fi
 }
 
-# Parse any command line values.
-parse_command_line "$@"
+execute_pre_commit_checks() {
+	if [[ ${SOURCERY_ONLY_MODE} -eq 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
+		execute_pre_commit
 
-# Clean entrance into the script.
-start_process
-
-load_properties_from_file
-
-if ! python.exe -m pip install --upgrade pip >"${TEMP_FILE}" 2>&1; then
-	cat "${TEMP_FILE}"
-	complete_process 1 "{Cannot ensure pip has been upgraded.  Please check your Python installation and try again.}"
-fi
-
-if ! pip install -U pipenv==2026.0.3 >"${TEMP_FILE}" 2>&1; then
-	cat "${TEMP_FILE}"
-	complete_process 1 "{Cannot ensure pipenv has been upgraded.  Please check your Python installation and try again.}"
-fi
-
-verify_and_install_dependencies
-
-if [[ ${SOURCERY_ONLY_MODE} -eq 0 ]] && [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
-	execute_pre_commit
-
-	if [[ ${MYPY_ONLY_MODE} -ne 0 ]] || [[ ${PYLINT_ONLY_MODE} -ne 0 ]] || [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
-		complete_process 0
+		if [[ ${MYPY_ONLY_MODE} -ne 0 ]] || [[ ${PYLINT_ONLY_MODE} -ne 0 ]] || [[ ${SHELLCHECK_ONLY_MODE} -ne 0 ]]; then
+			complete_process 0
+		fi
 	fi
-fi
+}
 
-if [[ ${NO_SOURCERY_MODE} -ne 0 ]] || [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]]; then
-	echo "{Skipping Sourcery static analyzer by request.}"
-else
-	if load_sourcery_configuration; then
-		execute_sourcery
+execute_sourcery_checks() {
+	if [[ ${NO_SOURCERY_MODE} -ne 0 ]] || [[ ${PERFORMANCE_ONLY_MODE} -ne 0 ]]; then
+		echo "{Skipping Sourcery static analyzer by request.}"
+	else
+		if load_sourcery_configuration; then
+			execute_sourcery
+		fi
+
+		if [[ ${SOURCERY_ONLY_MODE} -ne 0 ]]; then
+			complete_process 0
+		fi
 	fi
+}
 
-	if [[ ${SOURCERY_ONLY_MODE} -ne 0 ]]; then
-		complete_process 0
-	fi
-fi
-
-if [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
+execute_normal_post_sourcery_checks() {
 	analyze_pylint_suppressions
 
 	find_unused_pylint_suppressions
@@ -482,12 +390,27 @@ if [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
 		complete_process 1 "{Packaging of the project failed.}"
 	fi
 
-	# if ! pipenv run pyroma -n 10 . >"${TEMP_FILE}" 2>&1; then
+	# if ! ${LOCAL_PIPENV_PATH} run pyroma -n 10 . >"${TEMP_FILE}" 2>&1; then
 	# 	cat "${TEMP_FILE}"
 	# 	complete_process 1 "{Executing pyroma on Python code failed.}"
 	# fi
-fi
+}
 
+# Parse any command line values and start the main script processing.
+parse_command_line "$@"
+load_properties_from_file
+start_process
+
+# Main body of the script.
+
+verify_and_install_dependencies
+
+execute_pre_commit_checks
+execute_sourcery_checks
+
+if [[ ${PERFORMANCE_ONLY_MODE} -eq 0 ]]; then
+	execute_normal_post_sourcery_checks
+fi
 if [[ ${PERFORMANCE_MODE} -ne 0 ]]; then
 	execute_performance_suite
 fi
