@@ -2,6 +2,7 @@
 Module to implement a plugin that ensures the code blocks maintain a consistent style.
 """
 
+import re
 from typing import List, Optional, Tuple, cast
 
 from pymarkdown.general.parser_helper import ParserHelper
@@ -149,6 +150,10 @@ class RuleMd046(RulePlugin):
         self,
     ) -> Tuple[List[MarkdownToken], EndMarkdownToken]:
         collected_count = 3
+        if self.__inner_fix_token:
+            text = cast(TextMarkdownToken, self.__inner_fix_token).token_text
+            for run in re.finditer(r"`{3,}", text):
+                collected_count = max(collected_count, len(run.group()) + 1)
         new_fenced_start_token = FencedCodeBlockMarkdownToken(
             fence_character="`",
             fence_count=collected_count,

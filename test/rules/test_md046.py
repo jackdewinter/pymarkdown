@@ -404,6 +404,23 @@ ghi
 """,
     ),
     pluginRuleTest(
+        "indented_code_containing_backtick_fences",
+        source_file_contents="""    ```python
+    x = 1
+    ````
+""",
+        set_args=["plugins.md046.style=fenced"],
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:1:5: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+""",
+        fix_expected_file_contents="""`````
+```python
+x = 1
+````
+`````
+""",
+    ),
+    pluginRuleTest(
         "mix_md048_md046",
         source_file_contents="""~~~Markdown
 # fred
