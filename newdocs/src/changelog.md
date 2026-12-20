@@ -15,7 +15,11 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
 
-- None
+- [Issue 1759](https://github.com/jackdewinter/pymarkdown/issues/1759)
+    - A list marker indented four or more columns past the content of its
+      parent list item is no longer parsed as the start of a sub-list. It is
+      now part of that item's content, so rule md007 no longer reports it or
+      moves it into a sub-list when fixing.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
