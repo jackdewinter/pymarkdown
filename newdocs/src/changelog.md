@@ -10,6 +10,29 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Added
 
+- None
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Fixed
+
+- None
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Changed
+
+- [Issue 1784](https://github.com/jackdewinter/pymarkdown/issues/1784)
+    - Brought scripts into sync with each other
+
+## Version 0.9.43 - 2026-12-13
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Notes
+
+- None
+
+<!-- pyml disable-next-line no-duplicate-heading-->
+### Added
+
 - [Issue 1751](https://github.com/jackdewinter/pymarkdown/issues/1751)
     - Added `include_pragmas` flag for Md012 that allows it to treat
       pragmas as real text in its blank line calculations
@@ -99,6 +122,9 @@
       assignments in code blocks.  A `$` followed by a name character starts a
       variable reference, not a shell prompt, so only a `$` followed by
       whitespace (or the end of the line) is treated as a prompt marker.
+- [Issue 1756](https://github.com/jackdewinter/pymarkdown/issues/1756)
+    - Fixed parsing issue where a failed creation of a table element after
+      a new list item caused duplicate list items to be added.
 - [Issue 1760](https://github.com/jackdewinter/pymarkdown/issues/1760)
     - Fixed issue with parsing an image element within the label of a link
       element, where the link element included newlines.
