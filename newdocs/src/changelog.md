@@ -22,6 +22,8 @@
       moves it into a sub-list when fixing.
     - Fixed a `BadTokenizationError` for a tab in the text of a paragraph line
       that is indented past the content of its list item or block quote.
+    - Fixed some cases where tabs before indented code in a list item caused a
+      `BadTokenizationError`.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed

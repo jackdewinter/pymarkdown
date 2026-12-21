@@ -488,6 +488,40 @@ def test_extra_issue_1759_blank() -> None:
     act_and_assert(source_markdown, expected_gfm, expected_tokens)
 
 
+def test_extra_issue_1759_blank_tabs_wide_item() -> None:
+    """
+    The same with tabs in front, when the item's content starts at a tab stop.
+    """
+
+    # Arrange
+    source_markdown = """-   parent
+
+\t\t- code
+"""
+    expected_tokens = [
+        "[ulist(1,1):-::4::\n\t\n]",
+        "[para(1,5):]",
+        "[text(1,5):parent:]",
+        "[end-para:::True]",
+        "[BLANK(2,1):]",
+        "[icode-block(3,9):\t:]",
+        "[text(3,9):- code:]",
+        "[end-icode-block:::True]",
+        "[BLANK(4,1):]",
+        "[end-ulist:::True]",
+    ]
+    expected_gfm = """<ul>
+<li>
+<p>parent</p>
+<pre><code>- code
+</code></pre>
+</li>
+</ul>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
 def test_extra_issue_1759_bq_shifted_prefix() -> None:
     """
     A block quote prefix that moves right on the next line still allows a sub-list.

@@ -198,6 +198,35 @@ class IndentedLeafBlockProcessor:
 
     # pylint: enable=too-many-arguments
 
+    @staticmethod
+    def __find_tabbed_text_in_list(
+        parser_state: ParserState,
+        text_to_parse: str,
+        original_line: str,
+        last_list_lead_spaces: str,
+    ) -> Tuple[str, int, bool]:
+        """
+        Find the part of the original line that the text was taken from, the
+        column where it starts, and whether that is part way through a tab.
+        """
+        # Tab stops count from the start of the line. Within a block quote, the
+        # prefix would end up in the list's leading spaces, so leave those alone.
+        if not parser_state.find_last_block_quote_on_stack():
+            tabbed_text, column_index, _ = TabHelper.find_detabify_string(
+                original_line, text_to_parse, use_proper_traverse=True
+            )
+            if tabbed_text is not None:
+                return tabbed_text, column_index, False
+
+        was_indented = not parser_state.token_stack[-2].is_document
+        return TabHelper.find_tabified_string(
+            original_line,
+            text_to_parse,
+            use_proper_traverse=False,
+            reconstruct_prefix=last_list_lead_spaces,
+            was_indented=was_indented,
+        )
+
     # pylint: disable=too-many-locals
     @staticmethod
     def __parse_indented_code_block_with_tab_list(
@@ -224,13 +253,15 @@ class IndentedLeafBlockProcessor:
         assert (
             len(ex_space) >= 4
         ), "An indented code block must be indented by at least 4 spaces."
-        was_indented = not parser_state.token_stack[-2].is_document
-        fex_space, fex_space_index, split_tab = TabHelper.find_tabified_string(
-            original_line,
+        (
+            fex_space,
+            fex_space_index,
+            split_tab,
+        ) = IndentedLeafBlockProcessor.__find_tabbed_text_in_list(
+            parser_state,
             position_marker.text_to_parse,
-            use_proper_traverse=False,
-            reconstruct_prefix=last_list_lead_spaces,
-            was_indented=was_indented,
+            original_line,
+            last_list_lead_spaces,
         )
         assert original_line.endswith(
             fex_space
