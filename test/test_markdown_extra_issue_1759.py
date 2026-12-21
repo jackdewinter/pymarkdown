@@ -402,6 +402,58 @@ def test_extra_issue_1759_tab() -> None:
     act_and_assert(source_markdown, expected_gfm, expected_tokens)
 
 
+def test_extra_issue_1759_ul_tab_after_marker() -> None:
+    """
+    A marker followed by a tab is paragraph continuation text as well.
+    """
+
+    # Arrange
+    source_markdown = """- parent
+      -\tnot a sub-list
+"""
+    expected_tokens = [
+        "[ulist(1,1):-::2::  \n]",
+        "[para(1,3):\n    ]",
+        "[text(1,3):parent\n-\tnot a sub-list::\n]",
+        "[end-para:::True]",
+        "[BLANK(3,1):]",
+        "[end-ulist:::True]",
+    ]
+    expected_gfm = """<ul>
+<li>parent
+-\tnot a sub-list</li>
+</ul>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+def test_extra_issue_1759_ol_tab_after_marker() -> None:
+    """
+    An ordered marker followed by a tab is paragraph continuation text as well.
+    """
+
+    # Arrange
+    source_markdown = """1. parent
+       1.\tnot a sub-list
+"""
+    expected_tokens = [
+        "[olist(1,1):.:1:3::   \n]",
+        "[para(1,4):\n    ]",
+        "[text(1,4):parent\n1.\tnot a sub-list::\n]",
+        "[end-para:::True]",
+        "[BLANK(3,1):]",
+        "[end-olist:::True]",
+    ]
+    expected_gfm = """<ol>
+<li>parent
+1.\tnot a sub-list</li>
+</ol>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
 def test_extra_issue_1759_blank() -> None:
     """
     After a blank line, the marker is an indented code block in the item.

@@ -20,6 +20,8 @@
       parent list item is no longer parsed as the start of a sub-list. It is
       now part of that item's content, so rule md007 no longer reports it or
       moves it into a sub-list when fixing.
+    - Fixed a `BadTokenizationError` for a tab in the text of a paragraph line
+      that is indented past the content of its list item or block quote.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
