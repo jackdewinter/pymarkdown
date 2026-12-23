@@ -25,6 +25,7 @@ class ContainerMarkdownToken(MarkdownToken):
         line_number: int = 0,
         column_number: int = 0,
         position_marker: Optional[PositionMarker] = None,
+        type_id: int = 0,
     ) -> None:
         """
         Initialize an instance of the ContainerMarkdownToken class.
@@ -38,6 +39,7 @@ class ContainerMarkdownToken(MarkdownToken):
             column_number=column_number,
             position_marker=position_marker,
             requires_end_token=True,
+            type_id=type_id,
         )
 
 

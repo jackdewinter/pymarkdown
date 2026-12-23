@@ -28,6 +28,7 @@ class InlineMarkdownToken(MarkdownToken):
         requires_end_token: bool = False,
         can_force_close: bool = True,
         is_special: bool = False,
+        type_id: int = 0,
     ):
         """
         Initialize an instance of the InlineMarkdownToken class.
@@ -43,6 +44,7 @@ class InlineMarkdownToken(MarkdownToken):
             can_force_close=can_force_close,
             requires_end_token=requires_end_token,
             is_special=is_special,
+            type_id=type_id,
         )
 
 

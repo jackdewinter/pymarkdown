@@ -28,7 +28,6 @@ class SetextHeadingMarkdownToken(LeafMarkdownToken):
     Class to provide for an encapsulation of the setext heading element.
     """
 
-    # pylint: disable=too-many-arguments
     def __init__(
         self,
         heading_character: str,
@@ -69,10 +68,10 @@ class SetextHeadingMarkdownToken(LeafMarkdownToken):
             extracted_whitespace=extracted_whitespace,
             requires_end_token=True,
             can_force_close=False,
+            type_id=MarkdownToken._token_setext_heading_type_id,
         )
         self.__compose_extra_data_field()
 
-    # pylint: enable=too-many-arguments
     # pylint: disable=protected-access
     @staticmethod
     def get_markdown_token_type() -> str:

@@ -20,6 +20,7 @@ def test_reference_markdown_token_modify_with_bad_name() -> None:
         tabbed_adjust=-1,
         extracted_whitespace="",
         tabbed_whitespace_to_add=None,
+        type_id=2,
     )
 
     # Act

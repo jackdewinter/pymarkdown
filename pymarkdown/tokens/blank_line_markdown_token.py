@@ -47,6 +47,7 @@ class BlankLineMarkdownToken(LeafMarkdownToken):
             line_number=line_number,
             column_number=column_number,
             extracted_whitespace=extracted_whitespace,
+            type_id=MarkdownToken._token_blank_line_type_id,
         )
 
     # pylint: disable=protected-access

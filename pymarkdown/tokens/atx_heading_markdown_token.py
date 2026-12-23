@@ -53,6 +53,7 @@ class AtxHeadingMarkdownToken(LeafMarkdownToken):
             extracted_whitespace=extracted_whitespace,
             requires_end_token=True,
             can_force_close=False,
+            type_id=MarkdownToken._token_atx_heading_type_id,
         )
         self.__compose_extra_data_field()
 

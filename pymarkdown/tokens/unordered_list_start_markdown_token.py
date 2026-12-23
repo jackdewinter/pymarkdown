@@ -43,6 +43,7 @@ class UnorderedListStartMarkdownToken(ListStartMarkdownToken):
             tabbed_adjust,
             extracted_whitespace,
             tabbed_whitespace_to_add,
+            type_id=MarkdownToken._token_unordered_list_start_type_id,
         )
 
     # pylint: enable=too-many-arguments

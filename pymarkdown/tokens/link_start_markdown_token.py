@@ -48,6 +48,7 @@ class LinkStartMarkdownToken(ReferenceMarkdownToken):
             column_number=column_number,
             requires_end_token=True,
             can_force_close=False,
+            type_id=MarkdownToken._token_inline_link_type_id,
         )
 
     # pylint: disable=protected-access

@@ -28,6 +28,7 @@ class ReferenceMarkdownToken(InlineMarkdownToken):
         column_number: int = 0,
         requires_end_token: bool = False,
         can_force_close: bool = True,
+        type_id: int = 0,
     ):
         """
         Initialize an instance of the ReferenceMarkdownToken class.
@@ -104,6 +105,7 @@ class ReferenceMarkdownToken(InlineMarkdownToken):
             column_number=column_number,
             requires_end_token=requires_end_token,
             can_force_close=can_force_close,
+            type_id=type_id,
         )
 
     # pylint: enable=too-many-arguments

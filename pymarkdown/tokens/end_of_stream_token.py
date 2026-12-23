@@ -25,6 +25,7 @@ class SpecialMarkdownToken(MarkdownToken):
         extra_data: Optional[str],
         line_number: int = 0,
         is_special: bool = True,
+        type_id: int = 0,
     ):
         """
         Initialize an instance of the SpecialMarkdownToken class.
@@ -36,6 +37,7 @@ class SpecialMarkdownToken(MarkdownToken):
             extra_data,
             line_number=line_number,
             is_special=is_special,
+            type_id=type_id,
         )
 
 
@@ -49,7 +51,11 @@ class EndOfStreamToken(SpecialMarkdownToken):
         Initialize an instance of the EndOfStreamToken class.
         """
         SpecialMarkdownToken.__init__(
-            self, MarkdownToken._token_end_of_stream, None, line_number=line_number
+            self,
+            MarkdownToken._token_end_of_stream,
+            None,
+            line_number=line_number,
+            type_id=MarkdownToken._token_end_of_stream_type_id,
         )
 
     # pylint: disable=protected-access

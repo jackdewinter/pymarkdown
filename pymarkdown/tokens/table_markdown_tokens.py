@@ -46,6 +46,7 @@ class TableMarkdownToken(LeafMarkdownToken):
             position_marker=position_marker,
             extracted_whitespace="",
             requires_end_token=True,
+            type_id=MarkdownToken._token_table_main_type_id,
         )
 
     # pylint: disable=protected-access
@@ -199,6 +200,7 @@ class TableMarkdownHeaderToken(LeafMarkdownToken):
             position_marker=position_marker,
             extracted_whitespace="",
             requires_end_token=True,
+            type_id=MarkdownToken._token_table_header_type_id,
         )
 
     def __compose_extra_data_field(self) -> Optional[str]:
@@ -438,6 +440,7 @@ class TableMarkdownHeaderItemToken(LeafMarkdownToken):
             column_number=column_number,
             extracted_whitespace=leading_whitespace,
             requires_end_token=True,
+            type_id=MarkdownToken._token_table_header_item_type_id,
         )
 
     @property
@@ -595,6 +598,7 @@ class TableMarkdownBodyToken(LeafMarkdownToken):
             column_number=column_number,
             extracted_whitespace="",
             requires_end_token=True,
+            type_id=MarkdownToken._token_table_body_type_id,
         )
 
     # pylint: disable=protected-access
@@ -734,6 +738,7 @@ class TableMarkdownRowToken(LeafMarkdownToken):
             column_number=column_number,
             extracted_whitespace="",
             requires_end_token=True,
+            type_id=MarkdownToken._token_table_row_type_id,
         )
 
     # pylint: enable=too-many-arguments
@@ -951,6 +956,7 @@ class TableMarkdownRowItemToken(LeafMarkdownToken):
             column_number=column_number,
             extracted_whitespace=leading_whitespace,
             requires_end_token=True,
+            type_id=MarkdownToken._token_table_row_item_type_id,
         )
 
     @property

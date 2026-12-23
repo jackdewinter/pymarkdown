@@ -49,6 +49,7 @@ class HtmlBlockMarkdownToken(LeafMarkdownToken):
             column_number=column_number,
             extracted_whitespace=extracted_whitespace,
             requires_end_token=True,
+            type_id=MarkdownToken._token_html_block_type_id,
         )
 
     # pylint: disable=protected-access

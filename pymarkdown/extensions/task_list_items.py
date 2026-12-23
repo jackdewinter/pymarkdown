@@ -78,6 +78,7 @@ class TaskListToken(InlineMarkdownToken):
             checked_character,
             line_number=line_number,
             column_number=column_number,
+            type_id=MarkdownToken._token_task_list_type_id,
         )
 
     @property

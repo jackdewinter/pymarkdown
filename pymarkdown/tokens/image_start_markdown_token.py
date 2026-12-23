@@ -27,7 +27,6 @@ class ImageStartMarkdownToken(ReferenceMarkdownToken):
     Class to provide for an encapsulation of the image element.
     """
 
-    # pylint: disable=too-many-arguments
     def __init__(
         self,
         image_alt_text: str,
@@ -48,9 +47,8 @@ class ImageStartMarkdownToken(ReferenceMarkdownToken):
             text_from_blocks,
             line_number=line_number,
             column_number=column_number,
+            type_id=MarkdownToken._token_inline_image_type_id,
         )
-
-    # pylint: enable=too-many-arguments
 
     # pylint: disable=protected-access
     @staticmethod

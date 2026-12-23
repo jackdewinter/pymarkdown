@@ -68,6 +68,7 @@ class TextMarkdownToken(InlineMarkdownToken):
             line_number=line_number,
             column_number=column_number,
             is_special=is_special,
+            type_id=MarkdownToken._token_text_type_id,
         )
         self.__compose_extra_data_field()
 

@@ -47,6 +47,7 @@ class NewListItemMarkdownToken(ContainerMarkdownToken):
             MarkdownToken._token_new_list_item,
             self.__compose_extra_data_field(),
             position_marker=position_marker,
+            type_id=MarkdownToken._token_new_list_item_type_id,
         )
 
     # pylint: disable=protected-access

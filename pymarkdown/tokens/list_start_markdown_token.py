@@ -34,15 +34,13 @@ class ListStartMarkdownToken(ContainerMarkdownToken):
         tabbed_adjust: int,
         extracted_whitespace: str,
         tabbed_whitespace_to_add: Optional[str],
+        type_id: int,
     ) -> None:
         """
         Initialize an instance of the ListStartMarkdownToken class.
         """
         ContainerMarkdownToken.__init__(
-            self,
-            token_name,
-            "",
-            position_marker=position_marker,
+            self, token_name, "", position_marker=position_marker, type_id=type_id
         )
         POGGER.debug("tabbed_adjust>:$:<", tabbed_adjust)
         POGGER.debug("type(tabbed_adjust)>:$:<", type(tabbed_adjust))

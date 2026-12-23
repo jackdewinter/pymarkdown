@@ -48,6 +48,7 @@ class ThematicBreakMarkdownToken(LeafMarkdownToken):
             self.__compose_extra_data_field(),
             position_marker=position_marker,
             extracted_whitespace=extracted_whitespace,
+            type_id=MarkdownToken._token_thematic_break_type_id,
         )
 
     # pylint: disable=protected-access

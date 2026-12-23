@@ -62,6 +62,7 @@ class InlineCodeSpanMarkdownToken(InlineMarkdownToken):
             self.__compose_extra_data_field(),
             line_number=line_number,
             column_number=column_number,
+            type_id=MarkdownToken._token_inline_code_span_type_id,
         )
 
     def __compose_extra_data_field(self) -> str:

@@ -44,6 +44,7 @@ class OrderedListStartMarkdownToken(ListStartMarkdownToken):
             tabbed_adjust,
             extracted_whitespace,
             tabbed_whitespace_to_add,
+            type_id=MarkdownToken._token_ordered_list_start_type_id,
         )
 
     # pylint: enable=too-many-arguments

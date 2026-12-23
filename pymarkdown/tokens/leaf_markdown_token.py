@@ -27,6 +27,7 @@ class LeafMarkdownToken(MarkdownToken):
         is_extension: bool = False,
         requires_end_token: bool = False,
         can_force_close: bool = True,
+        type_id: int = 0,
     ) -> None:
         """
         Initialize an instance of the LeafMarkdownToken class.
@@ -43,6 +44,7 @@ class LeafMarkdownToken(MarkdownToken):
             is_extension=is_extension,
             requires_end_token=requires_end_token,
             can_force_close=can_force_close,
+            type_id=type_id,
         )
 
     # pylint: enable=too-many-arguments

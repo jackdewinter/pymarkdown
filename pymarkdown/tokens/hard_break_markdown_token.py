@@ -42,6 +42,7 @@ class HardBreakMarkdownToken(InlineMarkdownToken):
             ),
             line_number=line_number,
             column_number=column_number,
+            type_id=MarkdownToken._token_inline_hard_break_type_id,
         )
 
     # pylint: disable=protected-access
