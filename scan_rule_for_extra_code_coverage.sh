@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# TODO move over to new format
+
 # Set the script mode to "strict".
 # http://redsymbol.net/articles/unofficial-bash-strict-mode/ without the fail fast.
 set -uo pipefail
@@ -10,6 +12,7 @@ setup_function() {
 	# Set up any required script variables.
 	SCRIPT_NAME=$(basename -- "${BASH_SOURCE[0]}")
 	SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+	source "${SCRIPT_DIR}"/common.sh
 
 	# Create a temp file for use in the script.
 	TEMP_FILE=$(mktemp /tmp/"${SCRIPT_NAME}".XXXXXXXXX)
@@ -163,14 +166,14 @@ if ! ./ptest.sh --full-report --coverage --keyword ${RULE_TEST_FUNCTION_NAME_PRE
 fi
 
 echo "Verifying required coverage for rule module ${SOURCE_CLASS_MODULE_NAME}..."
-if ! pipenv run python utils/verify_rule_coverage.py "${SOURCE_CLASS_MODULE_NAME}" "${TEST_COVERAGE_XML_PATH}" >"${TEMP_FILE}" 2>&1; then
+if ! ${LOCAL_PIPENV_PATH} run ${LOCAL_INSIDE_PIPENV_PYTHON_PATH} utils/verify_rule_coverage.py "${SOURCE_CLASS_MODULE_NAME}" "${TEST_COVERAGE_XML_PATH}" >"${TEMP_FILE}" 2>&1; then
 	cat "${TEMP_FILE}"
 	echo "Required coverage was not met."
 	exit 1
 fi
 
 echo "Rerunning specific tests for rule module ${SOURCE_CLASS_MODULE_NAME} to analyze coverage..."
-if ! pipenv run python utils/scan_for_extra_code_coverage.py --test-report "${TEST_REPORT_XML_PATH}" -- -k "${RULE_TEST_FUNCTION_NAME_PREFIX}"; then
+if ! ${LOCAL_PIPENV_PATH} run ${LOCAL_INSIDE_PIPENV_PYTHON_PATH} utils/scan_for_extra_code_coverage.py --test-report "${TEST_REPORT_XML_PATH}" -- -k "${RULE_TEST_FUNCTION_NAME_PREFIX}"; then
 	echo "Rerun of specific tests failed."
 	exit 1
 fi

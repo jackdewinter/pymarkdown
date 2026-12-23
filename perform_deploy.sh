@@ -1,87 +1,24 @@
 #!/usr/bin/env bash
 
-# Set the script mode to "strict".
-# http://redsymbol.net/articles/unofficial-bash-strict-mode/ without the fail fast.
-set -uo pipefail
+# Common script setup.
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+source "${SCRIPT_DIR}"/common.sh
+perform_common_sh_initialization "Deploy bulk performance scripts" 1
 
 # Set up any project based local script variables.
-SCRIPT_NAME=$(basename -- "${BASH_SOURCE[0]}")
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-TEMP_FILE=$(mktemp /tmp/"${SCRIPT_NAME}".XXXXXXXXX)
-
 REMOTE_DEPLOYMENT_MARKER_FILE=perf/deployed_performance_tests.txt
 GENERATORS_DIRECTORY_SUFFIX="/generators"
 
-SCRIPT_TITLE="Deploy bulk performance scripts"
-
-# Perform any cleanup required by the script.
-# shellcheck disable=SC2329
-cleanup_function() {
-
-	if [[ ${VERBOSE_MODE} -ne 0 ]]; then
-		echo "{Performing clean up for script '${SCRIPT_NAME}'.}"
-	fi
-
-	# If the temp file was used, get rid of it.
-	if [ -f "${TEMP_FILE}" ]; then
-		rm "${TEMP_FILE}"
-	fi
-
-	# Restore the current directory.
-	popd >/dev/null 2>&1 || exit
-}
-
-verbose_echo() {
-	local echo_text=${1:-}
-
-	if [ "${VERBOSE_MODE}" -ne 0 ]; then
-		echo "${echo_text}"
-	fi
-}
-
-# Start the main part of the script off with a title.
-start_process() {
-
-	verbose_echo "${SCRIPT_TITLE}..."
-	verbose_echo ""
-	verbose_echo "{Saving current directory prior to execution.}"
-	if ! pushd "${SCRIPT_DIR}" >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Script cannot save the current directory before proceeding."
-	fi
-
-	trap cleanup_function EXIT
-}
-
-# Simple function to stop the process with information about why it stopped.
-complete_process() {
-	local SCRIPT_RETURN_CODE=${1}
-	local COMPLETE_REASON=${2:-}
-	local FORCE_VERBOSE=${3:-0}
-
-	if [ -n "${COMPLETE_REASON}" ]; then
-		if [[ ${FORCE_VERBOSE} -ne 0 ]]; then
-			verbose_echo "${COMPLETE_REASON}"
-		else
-			echo "${COMPLETE_REASON}"
-		fi
-	fi
-
-	if [[ "${SCRIPT_RETURN_CODE}" -ne 0 ]]; then
-		echo ""
-		echo "${SCRIPT_TITLE} failed."
-	else
-		verbose_echo ""
-		verbose_echo "${SCRIPT_TITLE} succeeded."
-	fi
-
-	exit "${SCRIPT_RETURN_CODE}"
-}
-
 # Give the user hints on how the script can be used.
 show_usage() {
-	local SCRIPT_NAME=$0
+	local return_code_to_use=${1:-1}
+	local message_to_write_to_stderr=${2:-}
 
+	if [[ -n "${message_to_write_to_stderr}" ]]; then
+		error_echo "${message_to_write_to_stderr}"
+	fi
+
+	echo ""
 	echo "Usage:"
 	echo "  $(basename "${SCRIPT_NAME}") [flags]"
 	echo ""
@@ -95,7 +32,8 @@ show_usage() {
 	echo "  -q,--quiet              Do not display detailed information during execution."
 	echo "  -h,--help               Display this help text."
 	echo ""
-	exit 1
+
+	exit "${return_code_to_use}"
 }
 
 # Parse the command line.
@@ -109,8 +47,7 @@ parse_command_line() {
 		case "$1" in
 		-d | --directory)
 			if [ -z "${2:-}" ]; then
-				echo "Error: Argument ${1} must be followed by the directory to deploy to." >&2
-				show_usage
+				show_usage 1 "Error: Argument ${1} must be followed by the directory to deploy to."
 			fi
 			DEPLOY_DIRECTORY="${2}"
 			shift
@@ -129,32 +66,24 @@ parse_command_line() {
 			shift
 			;;
 		-h | --help)
-			show_usage
+			show_usage 0
 			;;
 		-*) # unsupported flags
-			echo "Error: Unsupported flag ${1}" >&2
-			show_usage
+			show_usage 1 "Error: Unsupported flag ${1}"
 			;;
 		*) # preserve positional arguments
-			echo "Error: Unsupported parameter ${1}" >&2
-			show_usage
+			show_usage 1 "Error: Unsupported parameter ${1}"
 			;;
 		esac
 	done
-
-	if [[ ${DEBUG_MODE} -ne 0 ]]; then
-		set -x
-	fi
 }
 
-undeploy_mode() {
-
-	verbose_echo "{Undeploying remote artifacts.}"
+undeploy_performance_script() {
 
 	verbose_echo "  Attempting to remove remote performance script."
 	local deploy_script_path=${ACTIVE_DEPLOY_DIRECTORY}/init.sh
 	if [[ ! -f ${deploy_script_path} ]]; then
-		echo "Deployed performance script not present. Assuming interupted undeploy and skipping."
+		verbose_echo "    Deployed performance script not present. Assuming interupted undeploy and skipping."
 	else
 		local deploy_args=()
 		if [[ ${VERBOSE_MODE} -eq 0 ]]; then
@@ -164,42 +93,63 @@ undeploy_mode() {
 			deploy_args+=("-x")
 		fi
 
+		verbose_echo "    Deployed performance script found. Invoking to remove artifacts."
 		if ! "${deploy_script_path}" "${deploy_args[@]}" --uninstall >"${TEMP_FILE}" 2>&1; then
 			cat "${TEMP_FILE}"
-			echo "script uninstall failed, assuming interupted undeploy."
+			echo "      Script provided uninstall failed. Assuming interupted undeploy and continuing."
 		else
-			echo "Deployed performance script found and invoked to remove artifacts."
 
+			verbose_echo "    Removing performance script."
 			if ! rm "${deploy_script_path}" >"${TEMP_FILE}" 2>&1; then
 				cat "${TEMP_FILE}"
-				echo "Cannot remove performance script '${deploy_script_path}'."
+				echo "      Removal of performance script '${deploy_script_path}' failed. Assuming interupted undeploy and continuing."
 			fi
 		fi
 	fi
+}
+
+remove_performance_generators() {
 
 	verbose_echo "  Attempting to remove remote performance generators."
 	deployed_generators_directory="${ACTIVE_DEPLOY_DIRECTORY}""${GENERATORS_DIRECTORY_SUFFIX}"
 	if ! rm -rf "${deployed_generators_directory}" >"${TEMP_FILE}" 2>&1; then
 		cat "${TEMP_FILE}"
-		echo "Cannot remove performance generators in '${deployed_generators_directory}'."
+		echo "    Cannot remove performance generators in '${deployed_generators_directory}'."
 	fi
+}
+
+remove_virtual_environment() {
 
 	verbose_echo "  Attempting to remove remote virtual environment."
 	deployed_venv_directory=${ACTIVE_DEPLOY_DIRECTORY}/.venv
 	if ! rm -rf "${deployed_venv_directory}" >"${TEMP_FILE}" 2>&1; then
 		cat "${TEMP_FILE}"
-		echo "Cannot remove virtual environment in '${deployed_venv_directory}'."
+		echo "    Cannot remove virtual environment in '${deployed_venv_directory}'."
 	fi
+}
+
+undeploy_mode() {
+
+	verbose_echo "{Attempting undeployment of remote artifacts.}"
+
+	# ${deploy_script_path}
+	undeploy_performance_script
+
+	# ${deployed_generators_directory}
+	remove_performance_generators
+
+	# ${deployed_venv_directory}
+	remove_virtual_environment
 
 	verbose_echo "  Checking for removal of all deployed artifacts."
 	if [[ ! -f ${deploy_script_path} ]] && [[ ! -d ${deployed_generators_directory} ]] && [[ ! -d ${deployed_venv_directory} ]]; then
-		verbose_echo "  Remvoing local marker file that point to remote directory."
+		verbose_echo "  Removing local marker file that point to remote directory."
 		if ! rm ${REMOTE_DEPLOYMENT_MARKER_FILE} >"${TEMP_FILE}" 2>&1; then
 			cat "${TEMP_FILE}"
-			echo "Cannot remove local marker file '${REMOTE_DEPLOYMENT_MARKER_FILE}'."
+			echo "    Cannot remove local marker file '${REMOTE_DEPLOYMENT_MARKER_FILE}'."
 		fi
 	else
-		echo "One or more of the deployed script (${deploy_script_path}), deployed generators (${deployed_generators_directory}), or the deployed virtual environment (${deployed_venv_directory}) cannot be removed."
+		echo "    One or more of the deployed script (${deploy_script_path}), deployed generators (${deployed_generators_directory}), or the deployed virtual environment (${deployed_venv_directory}) cannot be removed."
 	fi
 
 	complete_process 0 "Deployment detected and was completely uninstalled. Note that the remote deployment directory '${ACTIVE_DEPLOY_DIRECTORY}' itself was not removed."
@@ -253,8 +203,7 @@ remote_deployment_marker_file_is_not_present() {
 
 	if [[ ! -d "${DEPLOY_DIRECTORY}" ]]; then
 		if ! mkdir -p "${DEPLOY_DIRECTORY}" >"${TEMP_FILE}" 2>&1; then
-			cat "${TEMP_FILE}"
-			complete_process 1 "Cannot create directory to deploy to, specified by -d/--directory."
+			cat_temp_file_and_complete_process 1 "Cannot create directory to deploy to, specified by -d/--directory."
 		fi
 	fi
 
@@ -267,31 +216,26 @@ deploy_remotely() {
 
 	verbose_echo "  Copying files to remote directory."
 	if ! cp perf/init.sh "${ACTIVE_DEPLOY_DIRECTORY}" >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Cannot copy performance script to remote deployment directory."
+		cat_temp_file_and_complete_process 1 "Cannot copy performance script to remote deployment directory."
 	fi
 	if ! mkdir -p "${ACTIVE_DEPLOY_DIRECTORY}""${GENERATORS_DIRECTORY_SUFFIX}" >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Cannot create performance generators directory within the remote deployment directory."
+		cat_temp_file_and_complete_process 1 "Cannot create performance generators directory within the remote deployment directory."
 	fi
 	if ! cp perf/generators/*.py "${ACTIVE_DEPLOY_DIRECTORY}""${GENERATORS_DIRECTORY_SUFFIX}" >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Cannot copy performance generators to remote deployment directory."
+		cat_temp_file_and_complete_process 1 "Cannot copy performance generators to remote deployment directory."
 	fi
 
 	verbose_echo "  Writing local marker file to point to remote directory."
 	if ! echo "${ACTIVE_DEPLOY_DIRECTORY}" >${REMOTE_DEPLOYMENT_MARKER_FILE} 2>"${TEMP_FILE}"; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Cannot write local marker file to remote deployment directory."
+		cat_temp_file_and_complete_process 1 "Cannot write local marker file to remote deployment directory."
 	fi
 }
 
-# Parse any command line values.
+# Parse any command line values and start the main script processing.
 parse_command_line "$@"
+start_process 0
 
-# Clean entrance into the script.
-start_process
-
+# Main body of the script.
 if [[ -f ${REMOTE_DEPLOYMENT_MARKER_FILE} ]]; then
 	remote_deployment_marker_file_is_present
 else

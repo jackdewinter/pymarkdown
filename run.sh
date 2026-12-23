@@ -1,53 +1,24 @@
 #!/usr/bin/env bash
 
-# Set the script mode to "strict".
-# http://redsymbol.net/articles/unofficial-bash-strict-mode/ without the fail fast.
-set -uo pipefail
+# Common script setup.
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+source "${SCRIPT_DIR}"/common.sh
+perform_common_sh_initialization "no title" 1
 
 # Set up any project based local script variables.
-SCRIPT_NAME=$(basename -- "${BASH_SOURCE[0]}")
-SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-TEMP_FILE=$(mktemp "/tmp/${SCRIPT_NAME}.XXXXXXXXX")
-
-# Perform any cleanup required by the script.
-# shellcheck disable=SC2329
-cleanup_function() {
-
-	# If the temp file was used, get rid of it.
-	if [ -f "${TEMP_FILE}" ]; then
-		rm "${TEMP_FILE}"
-	fi
-
-	# Restore the current directory.
-	popd >/dev/null 2>&1 || exit
-}
-
-# Start the main part of the script off with a title.
-start_process() {
-	if ! pushd "${SCRIPT_DIR}" >"${TEMP_FILE}" 2>&1; then
-		cat "${TEMP_FILE}"
-		complete_process 1 "Script cannot save the current directory before proceeding."
-	fi
-
-	trap cleanup_function EXIT
-}
-
-# Simple function to stop the process with information about why it stopped.
-complete_process() {
-	local SCRIPT_RETURN_CODE=${1}
-	local COMPLETE_REASON=${2:-}
-
-	if [ -n "${COMPLETE_REASON}" ]; then
-		echo "${COMPLETE_REASON}"
-	fi
-
-	exit "${SCRIPT_RETURN_CODE}"
-}
 
 # Give the user hints on how the script can be used.
 show_usage() {
+	local return_code_to_use=${1:-1}
+	local message_to_write_to_stderr=${2:-}
+
+	if [[ -n "${message_to_write_to_stderr}" ]]; then
+		error_echo "${message_to_write_to_stderr}"
+	fi
+
+	echo ""
 	echo "Usage:"
-	echo "  ${SCRIPT_NAME} [flags]"
+	echo "  $(basename "${SCRIPT_NAME}") [flags]"
 	echo ""
 	echo "Summary:"
 	echo "  Launch the project's application."
@@ -57,7 +28,8 @@ show_usage() {
 	echo "  -x,--debug              Display debug information about the script as it executes."
 	echo "  -h,--help               Display this help text."
 	echo ""
-	exit 1
+
+	exit "${return_code_to_use}"
 }
 
 # Parse the command line.
@@ -74,19 +46,17 @@ parse_command_line() {
 				shift
 				;;
 			-h | --help)
-				show_usage
+				show_usage 0
 				;;
 			--)
 				CAPTURE_MODE=1
 				shift
 				;;
 			-*) # unsupported flags
-				echo "Error: Unsupported flag ${1}" >&2
-				show_usage
+				show_usage 1 "Error: Unsupported flag ${1}"
 				;;
-			*) # preserve positional arguments
-				PARAMS+=("${1}")
-				shift
+			*) # unsupported positional arguments
+				show_usage 1 "Error: Unsupported positional argument '${1}'."
 				;;
 			esac
 		else
@@ -94,16 +64,11 @@ parse_command_line() {
 			shift
 		fi
 	done
-
-	if [[ ${DEBUG_MODE} -ne 0 ]]; then
-		set -x
-	fi
 }
 
-# Parse any command line values.
+# Parse any command line values and start the main script processing.
 parse_command_line "$@"
-
-start_process
+start_process 0
 
 # If we are doing a performance run, make sure to use optimized python.
 PYTHON_PERFORMANCE_ARGUMENTS=
@@ -111,6 +76,6 @@ if [[ ${PYMARKDOWNLINT__PERFRUN:-0} -ne 0 ]]; then
 	PYTHON_PERFORMANCE_ARGUMENTS=-OO
 fi
 
-pipenv run python ${PYTHON_PERFORMANCE_ARGUMENTS} "${SCRIPT_DIR}/main.py" "${PARAMS[@]}"
+${LOCAL_PIPENV_PATH} run ${LOCAL_INSIDE_PIPENV_PYTHON_PATH} ${PYTHON_PERFORMANCE_ARGUMENTS} "${SCRIPT_DIR}/main.py" "${PARAMS[@]}"
 EXIT_CODE=$?
 complete_process ${EXIT_CODE}
