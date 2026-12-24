@@ -158,7 +158,13 @@ class RuleMd051(RulePlugin):
         Event that the file being currently scanned is now completed.
         """
         for link_text, link_token in self.__link_tokens:
-            if link_text != "top" and link_text not in self.__available_headings:
+            comparison_text = (
+                self.__ascii_downcase(link_text) if self.__ignore_case else link_text
+            )
+            if comparison_text != "top" and not (
+                link_text in self.__available_headings
+                or comparison_text in self.__available_headings
+            ):
 
                 did_match = False
                 if self.__compiled_ignore_pattern_regex is not None:
@@ -215,13 +221,9 @@ class RuleMd051(RulePlugin):
             )
         return converted_heading
 
-    def __add_current_heading(self, already_decoded: bool = False) -> None:
+    def __add_current_heading(self) -> None:
         """
         https://github.com/gjtorikian/html-pipeline/blob/f13a1534cb650ba17af400d1acd3a22c28004c09/lib/html/pipeline/toc_filter.rb#L30
-
-        `already_decoded` is set when the heading text was produced by an HTMLParser,
-        which already decodes character references in attribute values. Decoding a
-        second time would turn an id such as `the&quot;fast` into `the"fast`.
         """
 
         converted_heading = (
@@ -231,8 +233,7 @@ class RuleMd051(RulePlugin):
         )
         converted_heading = self.__resolve_special_case(converted_heading)
         converted_heading = ParserHelper.resolve_all_from_text(converted_heading)
-        if not already_decoded:
-            converted_heading = html.unescape(converted_heading)
+        converted_heading = html.unescape(converted_heading)
         converted_heading = RuleMd051.__PUNCTUATION_REGEXP.sub("", converted_heading)
         converted_heading = converted_heading.replace(" ", "-")
 
@@ -242,23 +243,38 @@ class RuleMd051(RulePlugin):
 
         self.__present_headings[converted_heading] = count + 1
         self.__available_headings.add(unique_heading)
+        if self.__ignore_case:
+            # The link fragment is case-folded before comparison, which
+            # also lowercases the hex digits of percent-encoded forms.
+            self.__available_headings.add(self.__ascii_downcase(unique_heading))
         self.__current_heading = ""
+
+    def __add_html_target(self, target: str) -> None:
+        # Unlike a heading, whose fragment is a generated slug, an HTML
+        # id/name is matched by the fragment exactly as written,
+        # punctuation included. Only the case folding controlled by
+        # ignore-case applies, as it does to the link fragment.
+        if self.__ignore_case:
+            target = self.__ascii_downcase(target)
+        self.__available_headings.add(target)
+        encoded_target = self.__encode_uri_component(target)
+        self.__available_headings.add(encoded_target)
+        if self.__ignore_case:
+            self.__available_headings.add(self.__ascii_downcase(encoded_target))
 
     def __handle_raw_html(self, raw_token: RawHtmlMarkdownToken) -> None:
         parser = MyHTMLParser()
         parser.feed(f"<{raw_token.extra_data}>")
         parser.close()
         for i in parser.valid_targets:
-            self.__current_heading = i
-            self.__add_current_heading(already_decoded=True)
+            self.__add_html_target(i)
 
     def __handle_html_block(self) -> None:
         parser = MyHTMLParser()
         parser.feed(self.__current_heading)
         parser.close()
         for i in parser.valid_targets:
-            self.__current_heading = i
-            self.__add_current_heading(already_decoded=True)
+            self.__add_html_target(i)
         self.__current_heading = ""
 
     def __next_token_look(self, token: MarkdownToken) -> None:
