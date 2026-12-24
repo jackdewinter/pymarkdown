@@ -158,13 +158,17 @@ class RuleMd051(RulePlugin):
         Event that the file being currently scanned is now completed.
         """
         for link_text, link_token in self.__link_tokens:
-            comparison_text = (
-                self.__ascii_downcase(link_text) if self.__ignore_case else link_text
-            )
-            if comparison_text != "top" and not (
-                link_text in self.__available_headings
-                or comparison_text in self.__available_headings
-            ):
+            # Browsers percent-decode the fragment before matching it
+            # against an id, so any percent-encoded form of the target
+            # (including %2E for "." and lowercase hex digits) is valid.
+            decoded_text = urllib.parse.unquote(link_text)
+            candidates = {decoded_text}
+            if self.__ignore_case:
+                candidates.add(decoded_text.lower())
+            # The special "top" fragment is matched ASCII
+            # case-insensitively by browsers, regardless of ignore-case.
+            is_top = decoded_text.lower() == "top" and decoded_text.isascii()
+            if not is_top and not candidates & self.__available_headings:
 
                 did_match = False
                 if self.__compiled_ignore_pattern_regex is not None:
@@ -177,16 +181,6 @@ class RuleMd051(RulePlugin):
                     self.report_next_token_error(
                         context, link_token, extra_error_information=None
                     )
-
-    def __encode_uri_component(self, s: str) -> str:
-        """
-        Python equivalent of JavaScript's encodeURIComponent().
-        Encodes all characters except: A-Z a-z 0-9 - _ . ! ~ * ' ( )
-        """
-        return urllib.parse.quote(s, safe="~-_.!~*'()")  # type: ignore
-
-    def __ascii_downcase(self, text: str) -> str:
-        return "".join(c.lower() if c.isascii() else c for c in text)
 
     def __resolve_special_case(self, converted_heading: str) -> str:
         """
@@ -227,7 +221,7 @@ class RuleMd051(RulePlugin):
         """
 
         converted_heading = (
-            self.__ascii_downcase(self.__current_heading)
+            self.__current_heading.lower()
             if self.__ignore_case
             else self.__current_heading
         )
@@ -239,14 +233,12 @@ class RuleMd051(RulePlugin):
 
         count = self.__present_headings.get(converted_heading, 0)
         unique_suffix = f"-{count}" if count > 0 else ""
-        unique_heading = self.__encode_uri_component(converted_heading + unique_suffix)
+        # Targets are stored in decoded form; link fragments are
+        # percent-decoded before matching, in completed_file.
+        unique_heading = converted_heading + unique_suffix
 
         self.__present_headings[converted_heading] = count + 1
         self.__available_headings.add(unique_heading)
-        if self.__ignore_case:
-            # The link fragment is case-folded before comparison, which
-            # also lowercases the hex digits of percent-encoded forms.
-            self.__available_headings.add(self.__ascii_downcase(unique_heading))
         self.__current_heading = ""
 
     def __add_html_target(self, target: str) -> None:
@@ -255,12 +247,8 @@ class RuleMd051(RulePlugin):
         # punctuation included. Only the case folding controlled by
         # ignore-case applies, as it does to the link fragment.
         if self.__ignore_case:
-            target = self.__ascii_downcase(target)
+            target = target.lower()
         self.__available_headings.add(target)
-        encoded_target = self.__encode_uri_component(target)
-        self.__available_headings.add(encoded_target)
-        if self.__ignore_case:
-            self.__available_headings.add(self.__ascii_downcase(encoded_target))
 
     def __handle_raw_html(self, raw_token: RawHtmlMarkdownToken) -> None:
         parser = MyHTMLParser()
