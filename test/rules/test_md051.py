@@ -54,13 +54,10 @@ scanTests = [
 """,
     ),
     pluginRuleTest(
-        "bad_atx_simple_with_capitals_not_found",
+        "good_atx_simple_with_capitals_found",
         source_file_contents="""# Heading Name
 
 [Heading Text](#Heading-Name)
-""",
-        scan_expected_return_code=1,
-        scan_expected_output="""{temp_source_path}:3:1: MD051: Link fragments should be valid. (link-fragments)
 """,
     ),
     pluginRuleTest(
@@ -219,14 +216,11 @@ scanTests = [
 """,
     ),
     pluginRuleTest(
-        "bad_setext_simple_with_capitals_not_found",
+        "good_setext_simple_with_capitals_found",
         source_file_contents="""Heading Name
 ====
 
 [Heading Text](#Heading-Name)
-""",
-        scan_expected_return_code=1,
-        scan_expected_output="""{temp_source_path}:4:1: MD051: Link fragments should be valid. (link-fragments)
 """,
     ),
     pluginRuleTest(
@@ -438,11 +432,66 @@ scanTests = [
         "good_html_id_with_encoded_entity",
         source_file_contents="""# Example
 
-[link to the id](#thequotfast)
+[link to the id](#the%26quot%3Bfast)
 
 <div id="the&amp;quot;fast"></div>
 """,
         disable_rules="md033",
+    ),
+    pluginRuleTest(
+        "good_html_id_with_punctuation",
+        source_file_contents="""# Example
+
+[link to the id](#v1.2)
+
+<a id="v1.2"></a>
+""",
+        disable_rules="md033",
+    ),
+    pluginRuleTest(
+        "good_html_id_with_uppercase",
+        source_file_contents="""# Example
+
+[link to the id](#install-Linux)
+
+<a id="install-Linux"></a>
+""",
+        disable_rules="md033",
+    ),
+    pluginRuleTest(
+        "good_html_name_with_punctuation_and_uppercase",
+        source_file_contents="""# Example
+
+[link to the name](#Release-1.0)
+
+<div>
+<a name="Release-1.0"></a>
+</div>
+""",
+        disable_rules="md033",
+    ),
+    pluginRuleTest(
+        "good_html_id_unicode_encoded_with_uppercase",
+        source_file_contents="""# Example
+
+[link to the id](#Caf%C3%A9)
+
+<a id="café"></a>
+""",
+        disable_rules="md033",
+    ),
+    pluginRuleTest(
+        "bad_html_id_slug_form_not_found",
+        source_file_contents="""# Example
+
+[link to the id](#v12)
+
+<a id="v1.2"></a>
+""",
+        disable_rules="md033",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:3:1: MD051: Link fragments should be valid. (link-fragments)
+""",
     ),
     pluginRuleTest(
         "good_uppercase_entity_name_stays_literal",
