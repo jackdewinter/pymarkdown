@@ -54,10 +54,13 @@ class ContainerBlockNonLeafProcessor:
             position_marker,
             grab_bag,
         )
-        if ContainerBlockNonLeafProcessor.__look_for_override(
-            parser_state,
-            position_marker,
-            grab_bag,
+        if (
+            not grab_bag.requeue_line_info
+            and ContainerBlockNonLeafProcessor.__look_for_override(
+                parser_state,
+                position_marker,
+                grab_bag,
+            )
         ):
             ContainerBlockNonLeafProcessor.__handle_normal_containers(
                 parser_state,
@@ -301,10 +304,11 @@ class ContainerBlockNonLeafProcessor:
                     leading_whitespace,
                     grab_bag,
                 )
-                (
-                    grab_bag.did_indent_processing,
-                    grab_bag.was_indent_already_processed,
-                ) = (True, bool(grab_bag.container_depth))
+                if not grab_bag.requeue_line_info:
+                    (
+                        grab_bag.did_indent_processing,
+                        grab_bag.was_indent_already_processed,
+                    ) = (True, bool(grab_bag.container_depth))
             POGGER.debug("parser_state.token_document=$", parser_state.token_document)
 
     @staticmethod
@@ -594,14 +598,19 @@ class ContainerBlockNonLeafProcessor:
                 break
         POGGER.debug(">stack_index:$:", found_stack_index)
         if found_stack_index:
-            grab_bag.have_pre_processed_indent = True
-            close_tokens, _ = parser_state.close_open_blocks_fn(
+            close_tokens, requeue_line_info = parser_state.close_open_blocks_fn(
                 parser_state,
                 include_lists=True,
                 include_block_quotes=True,
                 was_forced=True,
                 until_this_index=found_stack_index,
+                caller_can_handle_requeue=not grab_bag.container_depth,
+                requeue_reset=True,
             )
+            if requeue_line_info:
+                grab_bag.requeue_line_info = requeue_line_info
+                return
+            grab_bag.have_pre_processed_indent = True
             grab_bag.extend_container_tokens(close_tokens)
             ind = parser_state.find_last_container_on_stack()
             if parser_state.token_stack[ind].is_list:

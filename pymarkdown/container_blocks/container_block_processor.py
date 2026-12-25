@@ -221,11 +221,17 @@ class ContainerBlockProcessor:
             and len(parser_state.token_stack) >= 2
             and parser_state.token_stack[1].is_block_quote
         ):
-            x_tokens, _ = parser_state.close_open_blocks_fn(
+            x_tokens, requeue_line_info = parser_state.close_open_blocks_fn(
                 parser_state,
                 include_lists=True,
                 include_block_quotes=True,
+                caller_can_handle_requeue=True,
+                requeue_reset=True,
             )
+            if requeue_line_info:
+                grab_bag.can_continue = False
+                grab_bag.requeue_line_info = requeue_line_info
+                return
             # POGGER.debug("x_tokens=:$:", x_tokens)
             grab_bag.extend_container_tokens(x_tokens)
 
