@@ -22,6 +22,8 @@
 
 - [Issue 1784](https://github.com/jackdewinter/pymarkdown/issues/1784)
     - Brought scripts into sync with each other
+- [Issue 1791](https://github.com/jackdewinter/pymarkdown/issues/1791)
+    - Improved performance of token `is_*` functions.
 
 ## Version 0.9.43 - 2026-12-13
 

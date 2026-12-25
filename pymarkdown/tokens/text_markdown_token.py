@@ -63,6 +63,7 @@ class TextMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_text,
+            MarkdownToken._token_text_type_id,
             "",
             position_marker=position_marker,
             line_number=line_number,

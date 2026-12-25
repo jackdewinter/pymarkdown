@@ -26,7 +26,6 @@ class FrontMatterMarkdownToken(LeafMarkdownToken):
     Class to provide for an encapsulation of the front matter data.
     """
 
-    # pylint: disable=too-many-arguments
     def __init__(
         self,
         start_boundary_line: str,
@@ -46,13 +45,13 @@ class FrontMatterMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_front_matter,
+            MarkdownToken._token_front_matter_type_id,
             "",
             position_marker=position_marker,
             is_extension=True,
         )
         self.__compose_extra_data_field()
 
-    # pylint: enable=too-many-arguments
     # pylint: disable=protected-access
     @staticmethod
     def get_markdown_token_type() -> str:

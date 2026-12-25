@@ -37,6 +37,7 @@ class OrderedListStartMarkdownToken(ListStartMarkdownToken):
         ListStartMarkdownToken.__init__(
             self,
             MarkdownToken._token_ordered_list_start,
+            MarkdownToken._token_ordered_list_start_type_id,
             position_marker,
             list_start_sequence,
             list_start_content,

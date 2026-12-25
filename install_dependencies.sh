@@ -144,8 +144,11 @@ check_for_unsychronized_virtual_environment() {
 	# Check to see if the Pipfile and Pipfile.lock files are in sync with each other.
 	# If not, we will reset the virtual environment to be safe.
 	if [[ ${RESET_PIPFILE} -eq 0 ]]; then
+		set +e
+		echo "${LOCAL_PYTHON_PATH} utils/find_outdated_piplock_file.py >${TEMP_FILE} 2>&1"
 		${LOCAL_PYTHON_PATH} utils/find_outdated_piplock_file.py >"${TEMP_FILE}" 2>&1
 		OUTDATED_PIPLOCK_RETCODE=$?
+		cat "${TEMP_FILE}"
 		if [[ ${OUTDATED_PIPLOCK_RETCODE} -eq 2 ]]; then
 			cat_temp_file_and_complete_process 1 "{Analysis of project cannot proceed without a Pipfile.}"
 		fi
@@ -153,6 +156,7 @@ check_for_unsychronized_virtual_environment() {
 			verbose_echo "{Virtual environment files 'Pipfile' and 'Pipfile.lock' are not in sync with each other.}"
 			RESET_PIPFILE=1
 		fi
+		set -e
 	fi
 
 	if [[ ${RESET_PIPFILE} -ne 0 ]]; then

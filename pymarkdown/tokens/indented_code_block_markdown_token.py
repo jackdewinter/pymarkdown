@@ -37,6 +37,7 @@ class IndentedCodeBlockMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_indented_code_block,
+            MarkdownToken._token_indented_code_block_type_id,
             extracted_whitespace,
             line_number=line_number,
             column_number=column_number,

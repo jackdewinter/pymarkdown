@@ -87,7 +87,6 @@
             "too-many-arguments": 1
         },
         "pymarkdown/extensions/front_matter_markdown_token.py": {
-            "too-many-arguments": 1,
             "protected-access": 1
         },
         "pymarkdown/extensions/markdown_strikethrough.py": {},
@@ -471,7 +470,6 @@
             "too-few-public-methods": 14
         },
         "pymarkdown/tokens/image_start_markdown_token.py": {
-            "too-many-arguments": 1,
             "protected-access": 1
         },
         "pymarkdown/tokens/indented_code_block_markdown_token.py": {
@@ -524,7 +522,6 @@
             "too-many-arguments": 1
         },
         "pymarkdown/tokens/setext_heading_markdown_token.py": {
-            "too-many-arguments": 1,
             "protected-access": 1
         },
         "pymarkdown/tokens/special_text_markdown_token.py": {
@@ -551,7 +548,6 @@
             "protected-access": 1
         },
         "pymarkdown/tokens/uri_autolink_markdown_token.py": {
-            "too-many-arguments": 1,
             "protected-access": 1
         },
         "pymarkdown/transform_gfm/__init__.py": {},
@@ -598,7 +594,7 @@
     "disables-by-name": {
         "too-many-instance-attributes": 35,
         "too-many-public-methods": 5,
-        "too-many-arguments": 277,
+        "too-many-arguments": 273,
         "too-few-public-methods": 57,
         "too-many-locals": 58,
         "chained-comparison": 7,

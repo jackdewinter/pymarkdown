@@ -2222,7 +2222,6 @@ def test_markdown_normal_token_error(scanner_default: MarkdownScanner) -> None:
         expected_results = ExpectedResults(
             return_code=1,
             expected_output=f"""{temp_source_path}:0:0: MDE044: Plugin that triggers on end_tokens. (bad-end-tokens)
-{temp_source_path}:0:0: MDE044: Plugin that triggers on end_tokens. (bad-end-tokens)
 {temp_source_path}:0:0: MDE044: Plugin that triggers on end_tokens. (bad-end-tokens)""",
         )
 
