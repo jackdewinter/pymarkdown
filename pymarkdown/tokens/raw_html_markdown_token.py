@@ -36,10 +36,10 @@ class RawHtmlMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_raw_html,
+            MarkdownToken._token_inline_raw_html_type_id,
             self.__raw_tag,
             line_number=line_number,
             column_number=column_number,
-            type_id=MarkdownToken._token_inline_raw_html_type_id,
         )
 
     # pylint: disable=protected-access

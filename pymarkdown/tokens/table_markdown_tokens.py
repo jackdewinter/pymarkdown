@@ -42,11 +42,11 @@ class TableMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_table_main,
+            MarkdownToken._token_table_main_type_id,
             extra_data=None,
             position_marker=position_marker,
             extracted_whitespace="",
             requires_end_token=True,
-            type_id=MarkdownToken._token_table_main_type_id,
         )
 
     # pylint: disable=protected-access
@@ -196,11 +196,11 @@ class TableMarkdownHeaderToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_table_header,
+            MarkdownToken._token_table_header_type_id,
             extra_data=self.__compose_extra_data_field(),
             position_marker=position_marker,
             extracted_whitespace="",
             requires_end_token=True,
-            type_id=MarkdownToken._token_table_header_type_id,
         )
 
     def __compose_extra_data_field(self) -> Optional[str]:
@@ -435,12 +435,12 @@ class TableMarkdownHeaderItemToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_table_header_item,
+            MarkdownToken._token_table_header_item_type_id,
             extra_data=self.__compose_extra_data_field(),
             line_number=line_number,
             column_number=column_number,
             extracted_whitespace=leading_whitespace,
             requires_end_token=True,
-            type_id=MarkdownToken._token_table_header_item_type_id,
         )
 
     @property
@@ -593,12 +593,12 @@ class TableMarkdownBodyToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_table_body,
+            MarkdownToken._token_table_body_type_id,
             extra_data=None,
             line_number=line_number,
             column_number=column_number,
             extracted_whitespace="",
             requires_end_token=True,
-            type_id=MarkdownToken._token_table_body_type_id,
         )
 
     # pylint: disable=protected-access
@@ -733,12 +733,12 @@ class TableMarkdownRowToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_table_row,
+            MarkdownToken._token_table_row_type_id,
             extra_data=self.__compose_extra_data_field(),
             line_number=line_number,
             column_number=column_number,
             extracted_whitespace="",
             requires_end_token=True,
-            type_id=MarkdownToken._token_table_row_type_id,
         )
 
     # pylint: enable=too-many-arguments
@@ -951,12 +951,12 @@ class TableMarkdownRowItemToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_table_row_item,
+            MarkdownToken._token_table_row_item_type_id,
             extra_data=self.__compose_extra_data_field(),
             line_number=line_number,
             column_number=column_number,
             extracted_whitespace=leading_whitespace,
             requires_end_token=True,
-            type_id=MarkdownToken._token_table_row_item_type_id,
         )
 
     @property

@@ -63,12 +63,12 @@ class SetextHeadingMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_setext_heading,
+            MarkdownToken._token_setext_heading_type_id,
             "",
             position_marker=position_marker,
             extracted_whitespace=extracted_whitespace,
             requires_end_token=True,
             can_force_close=False,
-            type_id=MarkdownToken._token_setext_heading_type_id,
         )
         self.__compose_extra_data_field()
 

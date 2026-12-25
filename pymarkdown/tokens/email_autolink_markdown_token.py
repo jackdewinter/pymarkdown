@@ -40,10 +40,10 @@ class EmailAutolinkMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_email_autolink,
+            MarkdownToken._token_inline_email_autolink_type_id,
             self.__autolink_text,
             line_number=line_number,
             column_number=column_number,
-            type_id=MarkdownToken._token_inline_email_autolink_type_id,
         )
 
     # pylint: disable=protected-access

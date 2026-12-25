@@ -13,6 +13,7 @@ def test_reference_markdown_token_modify_with_bad_name() -> None:
     modification_context = MockPluginModifyContext()
     original_token = ListStartMarkdownToken(
         token_name="bob",
+        type_id=2,
         position_marker=PositionMarker(1, 1, "", 1),
         list_start_sequence=")",
         list_start_content="1",
@@ -20,7 +21,6 @@ def test_reference_markdown_token_modify_with_bad_name() -> None:
         tabbed_adjust=-1,
         extracted_whitespace="",
         tabbed_whitespace_to_add=None,
-        type_id=2,
     )
 
     # Act

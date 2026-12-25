@@ -43,11 +43,11 @@ class ImageStartMarkdownToken(ReferenceMarkdownToken):
             self,
             lhp,
             ImageStartMarkdownToken.get_markdown_token_type(),
+            MarkdownToken._token_inline_image_type_id,
             self.__image_alt_text,
             text_from_blocks,
             line_number=line_number,
             column_number=column_number,
-            type_id=MarkdownToken._token_inline_image_type_id,
         )
 
     # pylint: disable=protected-access

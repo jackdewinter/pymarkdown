@@ -52,9 +52,9 @@ class BlockQuoteMarkdownToken(ContainerMarkdownToken):
         ContainerMarkdownToken.__init__(
             self,
             MarkdownToken._token_block_quote,
+            MarkdownToken._token_block_quote_type_id,
             "",
             position_marker=position_marker,
-            type_id=MarkdownToken._token_block_quote_type_id,
         )
         self.__compose_extra_data_field()
         self.weird_kludge_one: Optional[int] = None

@@ -21,11 +21,11 @@ class ContainerMarkdownToken(MarkdownToken):
     def __init__(
         self,
         token_name: str,
+        type_id: int,
         extra_data: str,
         line_number: int = 0,
         column_number: int = 0,
         position_marker: Optional[PositionMarker] = None,
-        type_id: int = 0,
     ) -> None:
         """
         Initialize an instance of the ContainerMarkdownToken class.

@@ -19,6 +19,7 @@ class LeafMarkdownToken(MarkdownToken):
     def __init__(
         self,
         token_name: str,
+        type_id: int,
         extra_data: Optional[str],
         line_number: int = 0,
         column_number: int = 0,
@@ -27,7 +28,6 @@ class LeafMarkdownToken(MarkdownToken):
         is_extension: bool = False,
         requires_end_token: bool = False,
         can_force_close: bool = True,
-        type_id: int = 0,
     ) -> None:
         """
         Initialize an instance of the LeafMarkdownToken class.

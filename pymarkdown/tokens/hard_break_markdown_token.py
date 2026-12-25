@@ -34,6 +34,7 @@ class HardBreakMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_hard_break,
+            MarkdownToken._token_inline_hard_break_type_id,
             MarkdownToken.extra_data_separator.join(
                 [
                     self.__line_end,
@@ -42,7 +43,6 @@ class HardBreakMarkdownToken(InlineMarkdownToken):
             ),
             line_number=line_number,
             column_number=column_number,
-            type_id=MarkdownToken._token_inline_hard_break_type_id,
         )
 
     # pylint: disable=protected-access

@@ -45,10 +45,10 @@ class FrontMatterMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_front_matter,
+            MarkdownToken._token_front_matter_type_id,
             "",
             position_marker=position_marker,
             is_extension=True,
-            type_id=MarkdownToken._token_front_matter_type_id,
         )
         self.__compose_extra_data_field()
 

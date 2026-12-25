@@ -90,10 +90,10 @@ class LinkReferenceDefinitionMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_link_reference_definition,
+            MarkdownToken._token_link_reference_definition_type_id,
             extra_data,
             position_marker=position_marker,
             extracted_whitespace=extracted_whitespace,
-            type_id=MarkdownToken._token_link_reference_definition_type_id,
         )
 
     # pylint: disable=protected-access

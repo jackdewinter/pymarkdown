@@ -51,6 +51,7 @@ class UriAutolinkMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_uri_autolink,
+            MarkdownToken._token_inline_uri_autolink_type_id,
             (
                 f"1:{self.__autolink_text}"
                 if self.__add_http_prefix
@@ -58,7 +59,6 @@ class UriAutolinkMarkdownToken(InlineMarkdownToken):
             ),
             line_number=line_number,
             column_number=column_number,
-            type_id=MarkdownToken._token_inline_uri_autolink_type_id,
         )
 
     # pylint: disable=protected-access
