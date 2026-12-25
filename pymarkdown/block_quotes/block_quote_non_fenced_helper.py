@@ -453,7 +453,8 @@ class BlockQuoteNonFencedHelper:
     ) -> Tuple[str, Optional[str]]:
         tabbed_removed_text = None
 
-        if "\t" in original_line:
+        # Tabs past the removed text do not affect it.
+        if "\t" in original_line[: len(adjusted_removed_text)]:
             POGGER.debug("original_line>>:$:<", original_line)
             detabified_original_line = TabHelper.detabify_string(original_line)
             POGGER.debug("detabified_original_line>>:$:<", detabified_original_line)

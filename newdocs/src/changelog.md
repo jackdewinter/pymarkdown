@@ -15,7 +15,8 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
 
-- None
+- [Issue 1792](https://github.com/jackdewinter/pymarkdown/issues/1792)
+    - Fixed assertions on a tab in the text of a line that starts two containers
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
