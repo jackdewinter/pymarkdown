@@ -75,10 +75,10 @@ class TaskListToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             InlineMarkdownToken._token_task_list,
+            MarkdownToken._token_task_list_type_id,
             checked_character,
             line_number=line_number,
             column_number=column_number,
-            type_id=MarkdownToken._token_task_list_type_id,
         )
 
     @property
