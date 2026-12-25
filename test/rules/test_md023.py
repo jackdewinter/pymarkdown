@@ -159,6 +159,22 @@ Some more text
 """,
     ),
     pluginRuleTest(
+        "setext_preserve_escaped_characters",
+        enable_rules=plugin_enable_this_rule,
+        source_file_contents="""  & more
+  "quoted" text
+  <word
+===
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:1:3: MD023: Headings must start at the beginning of the line. (heading-start-left, header-start-left)""",
+        fix_expected_file_contents="""& more
+"quoted" text
+<word
+===
+""",
+    ),
+    pluginRuleTest(
         "bad_improper_indent_setext_x",
         source_file_name=f"{source_path}improper_indent_setext.md",
         enable_rules=plugin_enable_this_rule,
