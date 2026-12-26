@@ -268,3 +268,39 @@ def test_extra_issue_1757_with_sublists(
 
     # Assert
     execute_results.assert_results(expected_results=expected_results)
+
+def test_extra_issue_1757_with_list_items(
+    scanner_default: MarkdownScanner,
+) -> None:
+    """
+    TBD
+    """
+
+    # Arrange
+    document_source = """# asd
+
+> asd
+>
+> - asd
+> - fgh
+>
+> asd
+>
+> - asd
+> - fgh
+"""
+    with create_temporary_markdown_file(document_source) as source_path:
+        supplied_arguments: List[str] = [
+            "-d",
+            "md032,md023",
+            "scan",
+            source_path,
+        ]
+
+        expected_results = ExpectedResults()
+
+        # Act
+        execute_results = scanner_default.invoke_main(arguments=supplied_arguments)
+
+    # Assert
+    execute_results.assert_results(expected_results=expected_results)

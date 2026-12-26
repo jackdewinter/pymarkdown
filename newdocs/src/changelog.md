@@ -15,7 +15,9 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
 
-- None
+- [Issue 1757](https://github.com/jackdewinter/pymarkdown/issues/1757)
+    - Fixes issue with Md007 not computing the start of a new list properly
+      with subsequent lists under a block quote.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
