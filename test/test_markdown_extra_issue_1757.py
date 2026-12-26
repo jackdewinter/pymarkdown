@@ -269,6 +269,7 @@ def test_extra_issue_1757_with_sublists(
     # Assert
     execute_results.assert_results(expected_results=expected_results)
 
+
 def test_extra_issue_1757_with_list_items(
     scanner_default: MarkdownScanner,
 ) -> None:

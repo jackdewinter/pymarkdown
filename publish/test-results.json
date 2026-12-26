@@ -1828,7 +1828,7 @@
         },
         {
             "name": "test.test_markdown_extra_issue_1757",
-            "totalTests": 7,
+            "totalTests": 8,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
