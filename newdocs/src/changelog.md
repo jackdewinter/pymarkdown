@@ -26,6 +26,8 @@
     - Brought scripts into sync with each other
 - [Issue 1791](https://github.com/jackdewinter/pymarkdown/issues/1791)
     - Improved performance of token `is_*` functions.
+- [Issue 1801](https://github.com/jackdewinter/pymarkdown/issues/1801)
+    - Improved performance of `__look_back_in_document_for_block_quote` method
 
 ## Version 0.9.43 - 2026-12-13
 
