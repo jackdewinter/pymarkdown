@@ -2175,12 +2175,10 @@ class TransformContainers:
                 else cast(ListStartMarkdownToken, token_stack[-1])
             )
             split_leading_spaces = None
-            # following assert was if over next line
-            assert prev_list_token.leading_spaces is not None
-            split_leading_spaces = prev_list_token.leading_spaces.split(
-                ParserHelper.newline_character
-            )
-            # endif
+            if prev_list_token.leading_spaces is not None:
+                split_leading_spaces = prev_list_token.leading_spaces.split(
+                    ParserHelper.newline_character
+                )
         if split_leading_spaces is not None and last_container_token_index < len(
             split_leading_spaces
         ):
