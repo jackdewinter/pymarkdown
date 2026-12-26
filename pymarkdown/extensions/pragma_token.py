@@ -523,6 +523,7 @@ class PragmaToken(MarkdownToken):
             MarkdownTokenClass.SPECIAL,
             is_extension=True,
             extra_data="",
+            type_id=MarkdownToken._token_pragma_type_id,
         )
         self.__compose_extra_data_field()
 

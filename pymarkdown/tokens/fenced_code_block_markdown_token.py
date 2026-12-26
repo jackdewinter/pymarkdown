@@ -70,6 +70,7 @@ class FencedCodeBlockMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_fenced_code_block,
+            MarkdownToken._token_fenced_code_block_type_id,
             "",
             position_marker=position_marker,
             extracted_whitespace=extracted_whitespace,

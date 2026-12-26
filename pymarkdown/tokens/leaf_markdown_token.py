@@ -19,6 +19,7 @@ class LeafMarkdownToken(MarkdownToken):
     def __init__(
         self,
         token_name: str,
+        type_id: int,
         extra_data: Optional[str],
         line_number: int = 0,
         column_number: int = 0,
@@ -43,6 +44,7 @@ class LeafMarkdownToken(MarkdownToken):
             is_extension=is_extension,
             requires_end_token=requires_end_token,
             can_force_close=can_force_close,
+            type_id=type_id,
         )
 
     # pylint: enable=too-many-arguments

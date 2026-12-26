@@ -15,6 +15,9 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
 
+- [Issue 1757](https://github.com/jackdewinter/pymarkdown/issues/1757)
+    - Fixes issue with Md007 not computing the start of a new list properly
+      with subsequent lists under a block quote.
 - [Issue 1759](https://github.com/jackdewinter/pymarkdown/issues/1759)
     - A list marker indented four or more columns past the content of its
       parent list item is no longer parsed as the start of a sub-list. It is
@@ -31,6 +34,10 @@
 
 - [Issue 1784](https://github.com/jackdewinter/pymarkdown/issues/1784)
     - Brought scripts into sync with each other
+- [Issue 1791](https://github.com/jackdewinter/pymarkdown/issues/1791)
+    - Improved performance of token `is_*` functions.
+- [Issue 1801](https://github.com/jackdewinter/pymarkdown/issues/1801)
+    - Improved performance of `__look_back_in_document_for_block_quote` method
 
 ## Version 0.9.43 - 2026-12-13
 

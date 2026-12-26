@@ -42,6 +42,7 @@ class LinkStartMarkdownToken(ReferenceMarkdownToken):
             self,
             lhp,
             LinkStartMarkdownToken.get_markdown_token_type(),
+            MarkdownToken._token_inline_link_type_id,
             "",
             text_from_blocks,
             line_number=line_number,

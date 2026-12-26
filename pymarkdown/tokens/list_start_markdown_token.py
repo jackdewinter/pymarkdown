@@ -27,6 +27,7 @@ class ListStartMarkdownToken(ContainerMarkdownToken):
     def __init__(
         self,
         token_name: str,
+        type_id: int,
         position_marker: PositionMarker,
         list_start_sequence: str,
         list_start_content: str,
@@ -39,10 +40,7 @@ class ListStartMarkdownToken(ContainerMarkdownToken):
         Initialize an instance of the ListStartMarkdownToken class.
         """
         ContainerMarkdownToken.__init__(
-            self,
-            token_name,
-            "",
-            position_marker=position_marker,
+            self, token_name, type_id, "", position_marker=position_marker
         )
         POGGER.debug("tabbed_adjust>:$:<", tabbed_adjust)
         POGGER.debug("type(tabbed_adjust)>:$:<", type(tabbed_adjust))

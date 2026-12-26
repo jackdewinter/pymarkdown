@@ -376,19 +376,14 @@ class LeafBlockProcessorParagraph:
             parser_state.same_line_container_tokens is not None
         ), "Should have some tokens."
         adjusted_document.extend(parser_state.same_line_container_tokens)
-        did_add_paragraph_token = False
 
         if (
             len(adjusted_document) >= 2
             and adjusted_document[-1].is_blank_line
             and adjusted_document[-2].is_any_list_token
         ):
-            (
-                _,
-                last_list_index,
-            ) = LeafBlockProcessorParagraph.verify_list_in_process(parser_state)
-            new_tokens, _ = parser_state.close_open_blocks_fn(
-                parser_state, until_this_index=last_list_index
+            new_tokens = LeafBlockProcessorParagraph.__handle_paragraph_prep_y(
+                parser_state
             )
         elif block_quote_data.stack_count != 0 and block_quote_data.current_count == 0:
             new_tokens = (
@@ -399,25 +394,53 @@ class LeafBlockProcessorParagraph:
         else:
             new_tokens = []
 
+        did_add_paragraph_token = False
         if not parser_state.token_stack[-1].is_paragraph:
-            if ParserHelper.tab_character in original_line:
-                extracted_whitespace = (
-                    LeafBlockProcessorParagraph.__paragraph_prep_whitespace_with_tab(
-                        parser_state,
-                        position_marker,
-                        original_line,
-                        extracted_whitespace,
-                    )
-                )
-
-            new_paragraph_token = ParagraphMarkdownToken(
-                extracted_whitespace, position_marker
+            LeafBlockProcessorParagraph.__handle_paragraph_prep_x(
+                parser_state,
+                position_marker,
+                original_line,
+                extracted_whitespace,
+                new_tokens,
             )
-            parser_state.token_stack.append(ParagraphStackToken(new_paragraph_token))
-            new_tokens.append(new_paragraph_token)
-            extracted_whitespace = ""
             did_add_paragraph_token = True
+            extracted_whitespace = ""
         return new_tokens, extracted_whitespace, did_add_paragraph_token
+
+    @staticmethod
+    def __handle_paragraph_prep_y(parser_state: ParserState) -> List[MarkdownToken]:
+        (
+            _,
+            last_list_index,
+        ) = LeafBlockProcessorParagraph.verify_list_in_process(parser_state)
+        new_tokens, _ = parser_state.close_open_blocks_fn(
+            parser_state, until_this_index=last_list_index
+        )
+        return new_tokens
+
+    @staticmethod
+    def __handle_paragraph_prep_x(
+        parser_state: ParserState,
+        position_marker: PositionMarker,
+        original_line: str,
+        extracted_whitespace: str,
+        new_tokens: List[MarkdownToken],
+    ) -> None:
+        if ParserHelper.tab_character in original_line:
+            extracted_whitespace = (
+                LeafBlockProcessorParagraph.__paragraph_prep_whitespace_with_tab(
+                    parser_state,
+                    position_marker,
+                    original_line,
+                    extracted_whitespace,
+                )
+            )
+
+        new_paragraph_token = ParagraphMarkdownToken(
+            extracted_whitespace, position_marker
+        )
+        parser_state.token_stack.append(ParagraphStackToken(new_paragraph_token))
+        new_tokens.append(new_paragraph_token)
 
     @staticmethod
     def __paragraph_prep_whitespace_with_tab(
