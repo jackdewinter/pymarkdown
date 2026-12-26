@@ -444,6 +444,111 @@ def test_whitespaces_indented_code_with_tabs_before_within_unordered_list_x_with
 
 
 @pytest.mark.gfm
+def test_whitespaces_indented_code_with_only_tabs_before_within_wide_unordered_list_with_blank_line() -> (
+    None
+):
+    """
+    Test case:  Indented Code blocks preceded by tabs, with the list content at a tab stop.
+    """
+
+    # Arrange
+    source_markdown = """-   abc
+
+\t\tdef"""
+    expected_tokens = [
+        "[ulist(1,1):-::4::\n\t]",
+        "[para(1,5):]",
+        "[text(1,5):abc:]",
+        "[end-para:::True]",
+        "[BLANK(2,1):]",
+        "[icode-block(3,9):\t:]",
+        "[text(3,9):def:]",
+        "[end-icode-block:::True]",
+        "[end-ulist:::True]",
+    ]
+    expected_gfm = """<ul>
+<li>
+<p>abc</p>
+<pre><code>def
+</code></pre>
+</li>
+</ul>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
+def test_whitespaces_indented_code_with_spaces_and_tabs_before_within_wide_ordered_list_with_blank_line() -> (
+    None
+):
+    """
+    Test case:  Indented Code blocks preceded by spaces and tabs, with the list content at a tab stop.
+    """
+
+    # Arrange
+    source_markdown = """1.  abc
+
+ \t \t  def"""
+    expected_tokens = [
+        "[olist(1,1):.:1:4::\n \t]",
+        "[para(1,5):]",
+        "[text(1,5):abc:]",
+        "[end-para:::True]",
+        "[BLANK(2,1):]",
+        "[icode-block(3,9): \t:]",
+        "[text(3,9):  def:]",
+        "[end-icode-block:::True]",
+        "[end-olist:::True]",
+    ]
+    expected_gfm = """<ol>
+<li>
+<p>abc</p>
+<pre><code>  def
+</code></pre>
+</li>
+</ol>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
+def test_whitespaces_indented_code_with_tabs_before_single_character_within_ordered_list_with_blank_line() -> (
+    None
+):
+    """
+    Test case:  Indented Code blocks with a single character, preceded by spaces and tabs.
+    """
+
+    # Arrange
+    source_markdown = """  1. abc
+
+  \t \t d"""
+    expected_tokens = [
+        "[olist(1,3):.:1:5:  :\n  \t ]",
+        "[para(1,6):]",
+        "[text(1,6):abc:]",
+        "[end-para:::True]",
+        "[BLANK(2,1):]",
+        "[icode-block(3,10):\t :]",
+        "[text(3,10):d:]",
+        "[end-icode-block:::True]",
+        "[end-olist:::True]",
+    ]
+    expected_gfm = """<ol>
+<li>
+<p>abc</p>
+<pre><code>d
+</code></pre>
+</li>
+</ol>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
 def test_whitespaces_indented_code_with_tabs_before_within_unordered_list_and_single_space() -> (
     None
 ):

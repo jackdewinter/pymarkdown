@@ -776,7 +776,7 @@ class TabHelper:
                 ex_part, detabify_index + extra_detabify_index
             )
             keep_going = (
-                len(detabbed_ex_part) < len(extracted_space)
+                indent_used + search_index < len(extracted_space)
                 and len(detabbed_ex_part) < lead_space_len
             )
             if keep_going:

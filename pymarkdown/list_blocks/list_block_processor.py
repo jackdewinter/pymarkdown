@@ -673,7 +673,11 @@ class ListBlockProcessor:
         )
         return (
             (not parser_state.token_document[-1].is_blank_line)
-            if leading_space_length >= 4 and (started_ulist or started_olist)
+            if leading_space_length >= 4
+            and (started_ulist or started_olist)
+            and not ListBlockStartsHelper.is_indented_past_list_content(
+                parser_state, start_index
+            )
             else True
         )
 
