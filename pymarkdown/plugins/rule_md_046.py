@@ -149,11 +149,11 @@ class RuleMd046(RulePlugin):
     def __create_new_fenced_tokens(
         self,
     ) -> Tuple[List[MarkdownToken], EndMarkdownToken]:
+        # Blank lines alone never form an indented code block.
+        assert isinstance(self.__inner_fix_token, TextMarkdownToken)
         collected_count = 3
-        if self.__inner_fix_token:
-            text = cast(TextMarkdownToken, self.__inner_fix_token).token_text
-            for run in re.finditer(r"`{3,}", text):
-                collected_count = max(collected_count, len(run.group()) + 1)
+        for run in re.finditer(r"`{3,}", self.__inner_fix_token.token_text):
+            collected_count = max(collected_count, len(run.group()) + 1)
         new_fenced_start_token = FencedCodeBlockMarkdownToken(
             fence_character="`",
             fence_count=collected_count,
