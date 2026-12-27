@@ -17,9 +17,6 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
 
-- [Issue 1781](https://github.com/jackdewinter/pymarkdown/issues/1781)
-    - Fixed an assertion when a line containing a pipe is followed by a
-      list or an indented continuation with the Markdown Tables extension enabled.
 - [Issue 1757](https://github.com/jackdewinter/pymarkdown/issues/1757)
     - Fixes issue with Md007 not computing the start of a new list properly
       with subsequent lists under a block quote.
@@ -29,6 +26,9 @@
 - [Issue 1767](https://github.com/jackdewinter/pymarkdown/issues/1767)
     - Fixed issue with dropping replacement markers at the start of
       a fixed line of a SetExt heading.
+- [Issue 1781](https://github.com/jackdewinter/pymarkdown/issues/1781)
+    - Fixed an assertion when a line containing a pipe is followed by a
+      list or an indented continuation with the Markdown Tables extension enabled.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
