@@ -10,7 +10,9 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Added
 
-- None
+- [Issue 1809](https://github.com/jackdewinter/pymarkdown/issues/1809)
+    - Added script to pre-commit to enforce all bash scripts to be
+      marked as executable under Git
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
