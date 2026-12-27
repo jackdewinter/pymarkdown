@@ -21,6 +21,9 @@
 - [Issue 1763](https://github.com/jackdewinter/pymarkdown/issues/1763)
     - Fixed issue where an assert was thrown if a list was immediately
       followed by a fenced code block.
+- [Issue 1767](https://github.com/jackdewinter/pymarkdown/issues/1767)
+    - Fixed issue with dropping replacement markers at the start of
+      a fixed line of a SetExt heading.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
