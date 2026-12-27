@@ -42,8 +42,11 @@ class RuleMd039(RulePlugin):
         """
         if token.is_inline_link or token.is_inline_image:
             link_token = cast(LinkStartMarkdownToken, token)
+            # Keep line breaks paired with the paragraph's saved indentation.
             stripped_text_from_blocks = link_token.text_from_blocks.strip(
-                Constants.ascii_whitespace
+                Constants.ascii_whitespace.replace("\n", "")
+                if context.in_fix_mode
+                else Constants.ascii_whitespace
             )
             if link_token.text_from_blocks != stripped_text_from_blocks:
                 if context.in_fix_mode:
