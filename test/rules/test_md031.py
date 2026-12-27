@@ -9929,6 +9929,63 @@ echo two
 ]
 
 
+@pytest.mark.rules
+@pytest.mark.parametrize("has_blank", [False, True])
+@pytest.mark.parametrize(
+    ("previous", "marker", "continuation", "blank_prefix"),
+    [
+        ("- First", "- ", "  ", ""),
+        ("1. First", "2. ", "   ", ""),
+        ("- Outer\n  - First", "  - ", "    ", ""),
+        ("> - First", "> - ", ">   ", ">"),
+    ],
+    ids=["unordered", "ordered", "nested", "quoted"],
+)
+def test_md031_same_line_list_fence(
+    previous: str, marker: str, continuation: str, blank_prefix: str, has_blank: bool
+) -> None:
+    """A blank before the item must not separate its marker from its fence."""
+    prefix = f"# Title\n\n{previous}\n"
+    blank = f"{blank_prefix}\n"
+    fenced_item = f"{marker}~~~text\n{continuation}code\n{continuation}~~~\n"
+    expected = prefix + blank + fenced_item
+    line_number = prefix.count("\n") + 1
+    rule = pluginRuleTest(
+        "same_line_list_fence",
+        source_file_contents=expected if has_blank else prefix + fenced_item,
+        scan_expected_return_code=0 if has_blank else 1,
+        scan_expected_output=(
+            ""
+            if has_blank
+            else (
+                f"{{temp_source_path}}:{line_number}:{len(marker) + 1}: MD031: "
+                "Fenced code blocks should be surrounded by blank lines (blanks-around-fences)\n"
+            )
+        ),
+        fix_expected_return_code=0 if has_blank else 3,
+        fix_expected_output="" if has_blank else None,
+        fix_expected_file_contents=expected,
+    )
+    execute_scan_test(rule, "md031")
+    execute_fix_test(rule)
+
+
+@pytest.mark.rules
+@pytest.mark.parametrize("closed", [False, True])
+def test_md031_adjacent_list_item_fences(closed: bool) -> None:
+    """Insert only one blank between closed blocks; do not change open code."""
+    first = "# Title\n\n- ~~~text\n  one\n" + ("  ~~~\n" if closed else "")
+    second = "- ~~~text\n  two\n  ~~~\n"
+    rule = pluginRuleTest(
+        "adjacent_list_item_fences",
+        source_file_contents=first + second,
+        fix_expected_return_code=3 if closed else 0,
+        fix_expected_output=None if closed else "",
+        fix_expected_file_contents=first + ("\n" if closed else "") + second,
+    )
+    execute_fix_test(rule)
+
+
 @pytest.mark.parametrize(
     "test", calculate_scan_tests(scanTests), ids=id_test_plug_rule_fn
 )
