@@ -28,6 +28,9 @@
       that is indented past the content of its list item or block quote.
     - Fixed some cases where tabs before indented code in a list item caused a
       `BadTokenizationError`.
+- [Issue 1763](https://github.com/jackdewinter/pymarkdown/issues/1763)
+    - Fixed issue where an assert was thrown if a list was immediately
+      followed by a fenced code block.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
