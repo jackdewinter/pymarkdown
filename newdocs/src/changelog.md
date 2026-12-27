@@ -18,6 +18,9 @@
 - [Issue 1757](https://github.com/jackdewinter/pymarkdown/issues/1757)
     - Fixes issue with Md007 not computing the start of a new list properly
       with subsequent lists under a block quote.
+- [Issue 1763](https://github.com/jackdewinter/pymarkdown/issues/1763)
+    - Fixed issue where an assert was thrown if a list was immediately
+      followed by a fenced code block.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
