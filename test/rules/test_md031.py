@@ -7960,6 +7960,30 @@ A code block
 another list
 """,
     ),
+    pluginRuleTest(
+        "bad_fenced_block_in_list_in_list_fence_at_column_one",
+        source_file_contents="""# Title
+
+- a
+  - b
+```text
+code
+```
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:5:1: MD031: Fenced code blocks should be surrounded by blank lines (blanks-around-fences)
+""",
+        disable_rules="md032",
+        fix_expected_file_contents="""# Title
+
+- a
+  - b
+
+```text
+code
+```
+""",
+    ),
     pluginRuleTest(  # test_extra_047g0 test_extra_047g1
         "bad_fenced_block_in_list_in_list_with_previous_inner_list_with_thematics",
         source_file_contents="""+ + list 1
