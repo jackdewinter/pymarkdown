@@ -1044,7 +1044,6 @@ two point one</li>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1781")
 def test_extra_issue_1756_parse_jaa() -> (
     None
 ):  # ol within bq, li, with bad second line of table
@@ -1058,8 +1057,8 @@ def test_extra_issue_1756_parse_jaa() -> (
      two point one
 """
     expected_tokens = [
-        "[block-quote(1,1)::> \n> \n> ]",
-        "[olist(1,3):.:1:5::   ]",
+        "[block-quote(1,1)::> \n> \n]",
+        "[olist(1,3):.:1:5::     ]",
         "[para(1,6):]",
         "[text(1,6):one:]",
         "[end-para:::True]",
@@ -1543,7 +1542,6 @@ two point one</li>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1781")
 def test_extra_issue_1756_parse_olbo_b() -> (
     None
 ):  # ol, li, bq, ol with bq present for first line of table, with bad second line of table
@@ -1562,8 +1560,8 @@ def test_extra_issue_1756_parse_olbo_b() -> (
         "[text(1,4):one:]",
         "[end-para:::True]",
         "[li(2,1):3::2]",
-        "[block-quote(2,4):   :   > \n   > ]",
-        "[olist(2,6):.:1:8::   ]",
+        "[block-quote(2,4):   :   > \n]",
+        "[olist(2,6):.:1:8::        ]",
         "[para(2,9):\n]",
         "[text(2,9):two a | b\ntwo point one::\n]",
         "[end-para:::True]",
@@ -1680,7 +1678,6 @@ two point one</li>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1781")
 def test_extra_issue_1756_parse_obol_b() -> (
     None
 ):  # ol, bq, ol, li with bq present for first line of table, with bad second line of table
@@ -1695,8 +1692,8 @@ def test_extra_issue_1756_parse_obol_b() -> (
 """
     expected_tokens = [
         "[olist(1,1):.:1:3::]",
-        "[block-quote(1,4):   :   > \n   > \n   > ]",
-        "[olist(1,6):.:1:8::   ]",
+        "[block-quote(1,4):   :   > \n   > \n]",
+        "[olist(1,6):.:1:8::        ]",
         "[BLANK(1,8):]",
         "[li(2,6):8::2]",
         "[para(2,9):\n]",
@@ -2186,7 +2183,6 @@ two point one</li>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1781")
 def test_extra_issue_1756_parse_bolo_b() -> (
     None
 ):  # ol, li, ol, bq with bad second line of table
@@ -2200,13 +2196,13 @@ def test_extra_issue_1756_parse_bolo_b() -> (
         two point one
 """
     expected_tokens = [
-        "[block-quote(1,1)::> \n> \n> ]",
+        "[block-quote(1,1)::> \n> \n]",
         "[olist(1,3):.:1:5:]",
         "[para(1,6):]",
         "[text(1,6):one:]",
         "[end-para:::True]",
         "[li(2,3):5::2]",
-        "[olist(2,6):.:1:8:   :      ]",
+        "[olist(2,6):.:1:8:   :        ]",
         "[para(2,9):\n]",
         "[text(2,9):two a | b\ntwo point one::\n]",
         "[end-para:::True]",
@@ -2323,7 +2319,6 @@ two point one</li>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1781")
 def test_extra_issue_1756_parse_bool_b() -> (
     None
 ):  # ol, li, ol, bq with bad second line of table
@@ -2337,9 +2332,9 @@ def test_extra_issue_1756_parse_bool_b() -> (
         two point one
 """
     expected_tokens = [
-        "[block-quote(1,1)::> \n> \n> ]",
+        "[block-quote(1,1)::> \n> \n]",
         "[olist(1,3):.:1:5:]",
-        "[olist(1,6):.:1:8:   :      ]",
+        "[olist(1,6):.:1:8:   :        ]",
         "[para(1,9):]",
         "[text(1,9):one:]",
         "[end-para:::True]",
@@ -2456,7 +2451,6 @@ two point one</li>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1781")
 def test_extra_issue_1756_parse_bbol_b() -> (
     None
 ):  # ol, li, ol, bq with bad second line of table
@@ -2471,8 +2465,8 @@ def test_extra_issue_1756_parse_bbol_b() -> (
 """
     expected_tokens = [
         "[block-quote(1,1)::]",
-        "[block-quote(1,3)::> > \n> > \n> ]",
-        "[olist(1,5):.:1:7::     ]",
+        "[block-quote(1,3)::> > \n> > \n]",
+        "[olist(1,5):.:1:7::       ]",
         "[para(1,8):]",
         "[text(1,8):one:]",
         "[end-para:::True]",
@@ -2666,6 +2660,39 @@ two point one</p>
 </blockquote>"""
 
     # Act & Assert
+    act_and_assert(
+        source_markdown, expected_gfm, expected_tokens, config_map=TABLES_CONFIG_MAP
+    )
+
+
+@pytest.mark.parametrize(
+    "marker, list_tag, start_token, end_token, text_column",
+    [
+        ("-", "ul", "[ulist(2,1):-::2::]", "[end-ulist:::True]", 3),
+        ("1.", "ol", "[olist(2,1):.:1:3::]", "[end-olist:::True]", 4),
+    ],
+)
+def test_possible_table_header_followed_by_list(
+    marker: str, list_tag: str, start_token: str, end_token: str, text_column: int
+) -> None:
+    """A list interrupts a paragraph containing a pipe, even with tables enabled."""
+    source_markdown = f"Use a | b here:\n{marker} first\n"
+    expected_tokens = [
+        "[para(1,1):]",
+        "[text(1,1):Use a | b here::]",
+        "[end-para:::True]",
+        start_token,
+        f"[para(2,{text_column}):]",
+        f"[text(2,{text_column}):first:]",
+        "[end-para:::True]",
+        "[BLANK(3,1):]",
+        end_token,
+    ]
+    expected_gfm = f"""<p>Use a | b here:</p>
+<{list_tag}>
+<li>first</li>
+</{list_tag}>"""
+
     act_and_assert(
         source_markdown, expected_gfm, expected_tokens, config_map=TABLES_CONFIG_MAP
     )
