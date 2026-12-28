@@ -5,6 +5,7 @@ Module to implement a plugin that ensures that locally aimed link fragments are 
 import html
 import re
 import urllib
+import urllib.parse
 from enum import Enum
 from html.parser import HTMLParser
 from re import Pattern

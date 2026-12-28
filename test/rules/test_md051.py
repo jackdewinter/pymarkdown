@@ -523,7 +523,7 @@ scanTests = [
         "good_heading_non_ascii_uppercase_fragment",
         source_file_contents="""# Café
 
-[link](#CAFÉ)
+[Café heading](#CAFÉ)
 """,
     ),
     pluginRuleTest(
