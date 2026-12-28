@@ -126,6 +126,97 @@ This is a test
 """,
     ),
     pluginRuleTest(
+        "nested_list_before_parent_paragraph",
+        source_file_contents="""- First
+    - Nested
+
+    More about first.
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="{temp_source_path}:2:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)",
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents="""- First
+    - Nested
+
+    More about first.
+""",
+    ),
+    pluginRuleTest(
+        "nested_list_before_parent_fence",
+        source_file_contents="""- First
+    - Nested
+    - Another
+
+    ~~~text
+    code
+    ~~~
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)
+{temp_source_path}:3:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)""",
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents="""- First
+    - Nested
+    - Another
+
+    ~~~text
+    code
+    ~~~
+""",
+    ),
+    pluginRuleTest(
+        "nested_list_before_parent_quote",
+        source_file_contents="- First\n    - Nested\n\n    > Quoted\n",
+        scan_expected_return_code=1,
+        scan_expected_output="{temp_source_path}:2:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)",
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents="- First\n    - Nested\n\n    > Quoted\n",
+    ),
+    pluginRuleTest(
+        "nested_list_before_parent_html",
+        source_file_contents="- First\n    - Nested\n\n    <!-- note -->\n",
+        scan_expected_return_code=1,
+        scan_expected_output="{temp_source_path}:2:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)",
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents="- First\n    - Nested\n\n    <!-- note -->\n",
+    ),
+    pluginRuleTest(
+        "quoted_list_does_not_end_the_outer_list",
+        source_file_contents="- First\n    - Nested\n\n      > - Quoted\n\n    More about first.\n",
+        scan_expected_return_code=1,
+        scan_expected_output="{temp_source_path}:2:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)",
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents="- First\n    - Nested\n\n      > - Quoted\n\n    More about first.\n",
+    ),
+    pluginRuleTest(
+        "independent_lists",
+        source_file_contents="- First\n    - Nested\n\n    More about first.\n\n# Next\n\n- Other\n    - Safe\n",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)
+{temp_source_path}:9:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)""",
+        fix_expected_file_contents="- First\n    - Nested\n\n    More about first.\n\n# Next\n\n- Other\n  - Safe\n",
+    ),
+    pluginRuleTest(
+        "nested_list_before_less_indented_parent_paragraph",
+        source_file_contents="""- First
+    - Nested
+
+   More about first.
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="{temp_source_path}:2:5: MD007: Unordered list indentation [Expected: 2, Actual=4] (ul-indent)",
+        fix_expected_file_contents="""- First
+  - Nested
+
+   More about first.
+""",
+    ),
+    pluginRuleTest(
         "bad_list_indentation_level_2",
         source_file_name=f"{source_path}bad_list_indentation_level_2.md",
         source_file_contents="""This is a test
