@@ -12,6 +12,7 @@ from test.rules.utils import (
     pluginRuleTest,
 )
 from test.utils import assert_file_is_as_expected, write_temporary_configuration
+from typing import List, Tuple
 
 import pytest
 
@@ -1530,6 +1531,209 @@ def test_md027_setext_hard_break_fix_idempotent(
 
         post_scan = scanner.invoke_main(
             arguments=["-d", "md041,md023", "scan", temp_source_path]
+        )
+        post_scan.assert_results("", "", 0)
+    finally:
+        if os.path.exists(temp_source_path):
+            os.remove(temp_source_path)
+
+
+@pytest.mark.rules
+@pytest.mark.parametrize(
+    "source_contents,expected_diagnostics,expected_contents,disabled_rules",
+    [
+        pytest.param(
+            "> a\\\n>  b\n>  c\n> -\n",
+            [(2, 3), (3, 3)],
+            "> a\\\n> b\n> c\n> -\n",
+            "md041,md023",
+            id="multi_indented_backslash_hard_break",
+        ),
+        pytest.param(
+            "> a  \n>  b\n>  c\n> -\n",
+            [(2, 3), (3, 3)],
+            "> a  \n> b\n> c\n> -\n",
+            "md041,md023",
+            id="multi_indented_two_space_hard_break",
+        ),
+        pytest.param(
+            "> a\\\n<!-- pyml disable-next-line no-multiple-space-blockquote-->\n>  b\n>  c\n> -\n",
+            [(4, 3)],
+            "> a\\\n<!-- pyml disable-next-line no-multiple-space-blockquote-->\n>  b\n> c\n> -\n",
+            "md041,md023",
+            id="multi_indented_pragma_second_line",
+        ),
+        pytest.param(
+            "> *a\\\n>  b\n>  c*\n> -\n",
+            [(2, 3), (3, 3)],
+            "> *a\\\n> b\n> c*\n> -\n",
+            "md041,md023",
+            id="multi_indented_emphasis_hard_break",
+        ),
+        pytest.param(
+            "> a\n>  b\n>  c\n> -\n",
+            [(2, 3), (3, 3)],
+            "> a\n> b\n> c\n> -\n",
+            "md041,md023",
+            id="multi_indented_soft_wrap",
+        ),
+        pytest.param(
+            "> `a`\\\n> b\n> -\n",
+            [],
+            "> `a`\\\n> b\n> -\n",
+            "md041,md023",
+            id="codespan_backslash_clean",
+        ),
+        pytest.param(
+            "> `a`\\\n>  b\n> -\n",
+            [(2, 3)],
+            "> `a`\\\n> b\n> -\n",
+            "md041,md023",
+            id="codespan_backslash_indented",
+        ),
+        pytest.param(
+            "> `a`  \n>  b\n> -\n",
+            [(2, 3)],
+            "> `a`  \n> b\n> -\n",
+            "md041,md023",
+            id="codespan_two_space_indented",
+        ),
+        pytest.param(
+            "> <https://example.com>\\\n> b\n> -\n",
+            [],
+            "> <https://example.com>\\\n> b\n> -\n",
+            "md041,md023",
+            id="uri_autolink_backslash_clean",
+        ),
+        pytest.param(
+            "> <https://example.com>\\\n>  b\n> -\n",
+            [(2, 3)],
+            "> <https://example.com>\\\n> b\n> -\n",
+            "md041,md023",
+            id="uri_autolink_backslash_indented",
+        ),
+        pytest.param(
+            "> <a@b.com>  \n>  b\n> -\n",
+            [(2, 3)],
+            "> <a@b.com>  \n> b\n> -\n",
+            "md041,md023",
+            id="email_autolink_two_space_indented",
+        ),
+        pytest.param(
+            "> <br>\\\n>  b\n> -\n",
+            [(2, 3)],
+            "> <br>\\\n> b\n> -\n",
+            "md041,md023,md033",
+            id="void_html_backslash_indented",
+        ),
+        pytest.param(
+            "> `a`\\\n>  b\\\n>  c\n> -\n",
+            [(2, 3), (3, 3)],
+            "> `a`\\\n> b\\\n> c\n> -\n",
+            "md041,md023",
+            id="codespan_multiple_hard_breaks",
+        ),
+        pytest.param(
+            "> `a`\\\n>  *b*\n> -\n",
+            [(2, 3)],
+            "> `a`\\\n> *b*\n> -\n",
+            "md041,md023",
+            id="codespan_backslash_then_emphasis",
+        ),
+        pytest.param(
+            "> `a`\\\n<!-- pyml disable-next-line no-multiple-space-blockquote-->\n>  b\n> -\n",
+            [],
+            "> `a`\\\n<!-- pyml disable-next-line no-multiple-space-blockquote-->\n>  b\n> -\n",
+            "md041,md023",
+            id="codespan_backslash_pragma_suppressed",
+        ),
+        pytest.param(
+            ' > [a](/url\n> "t")\\\n >  c\n> -\n',
+            [(3, 4)],
+            ' > [a](/url\n> "t")\\\n > c\n> -\n',
+            "md041,md023",
+            id="multiline_link_hard_break_misaligned",
+        ),
+        pytest.param(
+            ' > [a](/url\n> "t")\n >  c\n> -\n',
+            [(3, 4)],
+            ' > [a](/url\n> "t")\n > c\n> -\n',
+            "md041,md023",
+            id="multiline_link_soft_break_misaligned",
+        ),
+        pytest.param(
+            " > ![a\n> b](img.png)\\\n >  c\n> -\n",
+            [(3, 4)],
+            " > ![a\n> b](img.png)\\\n > c\n> -\n",
+            "md041,md023",
+            id="multiline_image_hard_break_misaligned",
+        ),
+        pytest.param(
+            ' > <span\n> id="x">a</span>\\\n >  b\n> -\n',
+            [(3, 4)],
+            ' > <span\n> id="x">a</span>\\\n > b\n> -\n',
+            "md041,md023,md033",
+            id="multiline_raw_html_hard_break_misaligned",
+        ),
+        pytest.param(
+            " > `a\n> b`\\\n >  c\n> -\n",
+            [(3, 4)],
+            " > `a\n> b`\\\n > c\n> -\n",
+            "md041,md023",
+            id="multiline_codespan_hard_break_misaligned",
+        ),
+        pytest.param(
+            ' > [a](/url\n<!-- pyml disable-next-line md041 -->\n> "t")\\\n >  c\n> -\n',
+            [(4, 4)],
+            ' > [a](/url\n<!-- pyml disable-next-line md041 -->\n> "t")\\\n > c\n> -\n',
+            "md041,md023",
+            id="multiline_link_pragma_hard_break_misaligned",
+        ),
+    ],
+)
+def test_md027_setext_hard_break_review_cases(
+    source_contents: str,
+    expected_diagnostics: List[Tuple[int, int]],
+    expected_contents: str,
+    disabled_rules: str,
+) -> None:
+    """
+    Verify scan columns, single-pass fix, pragma preservation, and idempotence
+    for multi-line, empty end_whitespace, and multi-line inline Setext cases.
+    """
+    scanner = MarkdownScanner()
+    temp_source_path = write_temporary_configuration(
+        source_contents, file_name_suffix=".md"
+    )
+    try:
+        expected_scan_output = "".join(
+            f"{temp_source_path}:{line}:{col}: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)\n"
+            for line, col in expected_diagnostics
+        )
+        scan_result = scanner.invoke_main(
+            arguments=["-d", disabled_rules, "scan", temp_source_path]
+        )
+        scan_result.assert_results(
+            expected_scan_output, "", 1 if expected_diagnostics else 0
+        )
+
+        first_fix = scanner.invoke_main(
+            arguments=["-d", disabled_rules, "fix", temp_source_path]
+        )
+        if expected_diagnostics:
+            first_fix.assert_results(f"Fixed: {temp_source_path}", "", 3)
+        else:
+            first_fix.assert_results("", "", 0)
+        assert_file_is_as_expected(temp_source_path, expected_contents)
+
+        second_fix = scanner.invoke_main(
+            arguments=["-d", disabled_rules, "fix", temp_source_path]
+        )
+        second_fix.assert_results("", "", 0)
+        assert_file_is_as_expected(temp_source_path, expected_contents)
+
+        post_scan = scanner.invoke_main(
+            arguments=["-d", disabled_rules, "scan", temp_source_path]
         )
         post_scan.assert_results("", "", 0)
     finally:

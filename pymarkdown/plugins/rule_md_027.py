@@ -139,6 +139,7 @@ class RuleMd027(RulePlugin):
             and token.is_text
         ):
             self.__fix_issue_setext_text(context, token)
+            keep_going = False
         elif token.is_setext_heading:
             self.__fix_issue_setext_heading(context, token, line_number_delta)
         elif (
@@ -941,7 +942,7 @@ class RuleMd027(RulePlugin):
         self, context: PluginScanContext, token: MarkdownToken
     ) -> None:
         text_token = cast(TextMarkdownToken, token)
-        if text_token.end_whitespace is None:
+        if not text_token.end_whitespace:
             if not context.check_for_pragma_suppression(
                 text_token.line_number,
                 RuleMd027.__PLUGIN_ID,
@@ -978,7 +979,7 @@ class RuleMd027(RulePlugin):
                     whitespace_parts.append(next_line[split_character_index + 1 :])
 
             current_line_number += 1
-            if context.is_pragma_on_line(current_line_number):
+            while context.is_pragma_on_line(current_line_number):
                 current_line_number += 1
 
         recombined_whitespace = "\n".join(whitespace_parts)
@@ -986,6 +987,28 @@ class RuleMd027(RulePlugin):
             self.register_fix_token_request(
                 context, token, "next_token", "end_whitespace", recombined_whitespace
             )
+
+    def __calculate_setext_bq_line_index(
+        self,
+        context: PluginScanContext,
+        token: MarkdownToken,
+        line_number_delta: int = 0,
+    ) -> int:
+        assert self.__last_leaf_token is not None
+        setext_token = cast(SetextHeadingMarkdownToken, self.__last_leaf_token)
+        pragma_count = sum(
+            1
+            for line_number in range(
+                setext_token.original_line_number + 1, token.line_number
+            )
+            if context.is_pragma_on_line(line_number)
+        )
+        return (
+            self.__setext_start_bq_line_index
+            + (token.line_number - setext_token.original_line_number)
+            - pragma_count
+            + line_number_delta
+        )
 
     def __handle_setext_heading(
         self,
@@ -1036,17 +1059,10 @@ class RuleMd027(RulePlugin):
                 column_number_delta=column_number_delta,
                 alternate_token=token,
             )
-        pragma_count = sum(
-            1
-            for line_number in range(
-                setext_token.original_line_number + 1, setext_token.line_number
-            )
-            if context.is_pragma_on_line(line_number)
-        )
         self.__bq_line_index[num_container_tokens] = (
-            self.__setext_start_bq_line_index
-            + (setext_token.line_number - setext_token.original_line_number + 1)
-            - pragma_count
+            self.__calculate_setext_bq_line_index(
+                context, setext_token, line_number_delta=1
+            )
         )
         self.__last_leaf_token = None
 
@@ -1288,62 +1304,26 @@ class RuleMd027(RulePlugin):
             + lrd_token.link_title_raw.count(ParserHelper.newline_character)
         )
 
-    # pylint: disable=too-many-arguments
-    def __scan_text(
-        self,
-        context: PluginScanContext,
-        token: MarkdownToken,
-        next_line: str,
-        scoped_block_quote_token: BlockQuoteMarkdownToken,
-        num_container_tokens: int,
-        line_number_delta: int,
-    ) -> None:
-        found_index = next_line.find(ParserHelper.whitespace_split_character)
-        if found_index != -1:
-            next_line = next_line[:found_index]
-        if next_line and found_index != -1:
-            assert scoped_block_quote_token.bleading_spaces is not None
-            split_leading_spaces = scoped_block_quote_token.bleading_spaces.split(
-                ParserHelper.newline_character
-            )
-            split_array_index = (
-                self.__bq_line_index[num_container_tokens] + line_number_delta
-            )
-            specific_block_quote_prefix = split_leading_spaces[split_array_index]
-            calculated_column_number = -(len(specific_block_quote_prefix) + 1)
-
-            # if self.__debug_on:
-            #     print(f"split_leading_spaces>>{ParserHelper.make_value_visible(split_leading_spaces)}")
-            #     print(f"split_array_index>>{ParserHelper.make_value_visible(split_array_index)}")
-            #     print("specific_block_quote_prefix>>:" + \
-            #       f"{ParserHelper.make_value_visible(specific_block_quote_prefix)}:")
-            #     print("setext-text-error")
-            self.__report_issue(
-                context,
-                token,
-                line_number_delta=line_number_delta,
-                column_number_delta=calculated_column_number,
-            )
-
-    # pylint: enable=too-many-arguments
-
-    def __scan_setext_hard_break_text(
+    def __report_setext_text_issue(
         self,
         context: PluginScanContext,
         token: MarkdownToken,
         scoped_block_quote_token: BlockQuoteMarkdownToken,
-        num_container_tokens: int,
-    ) -> None:
+        line_number_delta: int = 0,
+    ) -> bool:
         assert scoped_block_quote_token.bleading_spaces is not None
         split_leading_spaces = scoped_block_quote_token.bleading_spaces.split(
             ParserHelper.newline_character
         )
-        split_array_index = self.__bq_line_index[num_container_tokens]
+        split_array_index = self.__calculate_setext_bq_line_index(
+            context, token, line_number_delta
+        )
         specific_block_quote_prefix = split_leading_spaces[split_array_index]
         calculated_column_number = -(len(specific_block_quote_prefix) + 1)
-        self.__report_issue(
+        return self.__report_issue(
             context,
             token,
+            line_number_delta=line_number_delta,
             column_number_delta=calculated_column_number,
         )
 
@@ -1361,39 +1341,31 @@ class RuleMd027(RulePlugin):
                 scoped_block_quote_token = cast(
                     BlockQuoteMarkdownToken, self.__container_tokens[-1]
                 )
-                assert scoped_block_quote_token.bleading_spaces is not None
-                if text_token.end_whitespace is not None:
+                if text_token.end_whitespace:
                     for line_number_delta, next_line in enumerate(
                         text_token.end_whitespace.split(ParserHelper.newline_character)
                     ):
-                        self.__scan_text(
+                        found_index = next_line.find(
+                            ParserHelper.whitespace_split_character
+                        )
+                        if found_index > 0 and not self.__report_setext_text_issue(
                             context,
                             token,
-                            next_line,
                             scoped_block_quote_token,
-                            num_container_tokens,
                             line_number_delta,
-                        )
+                        ):
+                            break
                 elif (
                     self.__last_token is not None
                     and self.__last_token.is_inline_hard_break
                     and not self.__inline_link_depth
                     and text_token.token_text.startswith(" ")
                 ):
-                    self.__scan_setext_hard_break_text(
+                    self.__report_setext_text_issue(
                         context,
                         token,
                         scoped_block_quote_token,
-                        num_container_tokens,
                     )
-            newline_source = (
-                text_token.end_whitespace
-                if text_token.end_whitespace is not None
-                else text_token.token_text
-            )
-            self.__bq_line_index[num_container_tokens] += newline_source.count(
-                ParserHelper.newline_character
-            )
         elif (
             self.__last_leaf_token.is_html_block or self.__last_leaf_token.is_code_block
         ):
@@ -1562,12 +1534,6 @@ class RuleMd027(RulePlugin):
             self.__handle_raw_html(context, token)
         elif token.is_inline_code_span and context.in_fix_mode:
             self.__handle_code_span(context, token)
-        elif (
-            token.is_inline_hard_break
-            and self.__last_leaf_token is not None
-            and self.__last_leaf_token.is_setext_heading
-        ):
-            self.__bq_line_index[num_container_tokens] += 1
         elif token.is_inline_link:
             self.__inline_link_depth += 1
         elif token.is_inline_link_end:
