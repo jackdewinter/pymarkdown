@@ -950,10 +950,9 @@ class RuleMd027(RulePlugin):
                 start_token=token,
             ):
                 stripped_text = text_token.token_text.lstrip(" ")
-                if stripped_text != text_token.token_text:
-                    self.register_fix_token_request(
-                        context, token, "next_token", "token_text", stripped_text
-                    )
+                self.register_fix_token_request(
+                    context, token, "next_token", "token_text", stripped_text
+                )
             return
 
         whitespace_parts: List[str] = []
