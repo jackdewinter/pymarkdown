@@ -36,6 +36,7 @@ class UnorderedListStartMarkdownToken(ListStartMarkdownToken):
         ListStartMarkdownToken.__init__(
             self,
             MarkdownToken._token_unordered_list_start,
+            MarkdownToken._token_unordered_list_start_type_id,
             position_marker,
             list_start_sequence,
             "",

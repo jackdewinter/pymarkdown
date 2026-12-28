@@ -221,11 +221,17 @@ class ContainerBlockProcessor:
             and len(parser_state.token_stack) >= 2
             and parser_state.token_stack[1].is_block_quote
         ):
-            x_tokens, _ = parser_state.close_open_blocks_fn(
+            x_tokens, requeue_line_info = parser_state.close_open_blocks_fn(
                 parser_state,
                 include_lists=True,
                 include_block_quotes=True,
+                caller_can_handle_requeue=True,
+                requeue_reset=True,
             )
+            if requeue_line_info:
+                grab_bag.can_continue = False
+                grab_bag.requeue_line_info = requeue_line_info
+                return
             # POGGER.debug("x_tokens=:$:", x_tokens)
             grab_bag.extend_container_tokens(x_tokens)
 
@@ -322,7 +328,18 @@ class ContainerBlockProcessor:
     def __look_back_in_document_for_block_quote(
         parser_state: ParserState, token_index: int
     ) -> Optional[BlockQuoteMarkdownToken]:
-        # Option? Look back on stack instead?
+
+        matching_token = next(
+            (
+                parser_state.token_stack[i].matching_markdown_token
+                for i in range(1, len(parser_state.token_stack))
+                if parser_state.token_stack[i].is_block_quote
+            ),
+            None,
+        )
+        if not matching_token:
+            return None
+
         other_block_quote_token, other_token_index = None, token_index
         while other_token_index >= 0:
             if parser_state.token_document[other_token_index].is_block_quote_start:

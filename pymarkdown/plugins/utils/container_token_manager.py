@@ -128,7 +128,7 @@ class ContainerTokenManager:
             self.bq_line_index[len(self.container_token_stack)] += 1
 
     def manage_container_tokens(
-        self, token: MarkdownToken, use_new: bool = False
+        self, token: MarkdownToken, use_new: bool = False, use_new_two: bool = False
     ) -> None:
         """
         Manage the container tokens, especially the block quote indices.
@@ -160,16 +160,26 @@ class ContainerTokenManager:
         elif token.is_new_list_item:
             self.list_adjust_map[len(self.container_token_stack)] += 1
         elif token.is_list_end:
-            self.manage_container_tokens_list_end(use_new)
+            self.__manage_container_tokens_list_end(use_new, use_new_two)
         elif self.container_token_stack:
             self.__manage_leaf_tokens(token)
 
-    def manage_container_tokens_list_end(self, use_new: bool) -> None:
+    def __manage_container_tokens_list_end(
+        self, use_new: bool, use_new_two: bool
+    ) -> None:
         """
         Manage the container tokens at the end of a list.
         """
         stack_count = len(self.container_token_stack)
-        if use_new:
+        if use_new_two:
+            if (
+                stack_count in self.bq_line_index
+                and stack_count - 1 in self.bq_line_index
+            ):
+                current_count = self.bq_line_index[stack_count]
+                previous_count = self.bq_line_index[stack_count - 1]
+                self.bq_line_index[stack_count - 1] = current_count + previous_count
+        elif use_new:
             if (
                 stack_count in self.bq_line_index
                 and stack_count - 1 in self.list_adjust_map

@@ -105,7 +105,9 @@ class RuleMd007(RulePlugin):
         ):
             self.__check(context, token)
 
-        self.__container_manager.manage_container_tokens(token)
+        self.__container_manager.manage_container_tokens(
+            token, use_new=True, use_new_two=True
+        )
 
     def __calculate_base_column_ordered_list(
         self, stack_index: int, ignore_list_starts: bool, container_base_column: int
@@ -138,10 +140,8 @@ class RuleMd007(RulePlugin):
         )
         # print(f"bq_index={bq_index},split_leading_spaces={split_leading_spaces}")
         # print(f"split_leading_spaces[bq_index]={split_leading_spaces[bq_index]}=")
-        if not block_quote_base:
-            block_quote_base = container_base_column + len(
-                split_leading_spaces[bq_index]
-            )
+        assert not block_quote_base
+        block_quote_base = container_base_column + len(split_leading_spaces[bq_index])
         container_base_column += len(split_leading_spaces[bq_index])
         ignore_list_starts = False
         return ignore_list_starts, container_base_column, block_quote_base
@@ -184,6 +184,7 @@ class RuleMd007(RulePlugin):
                     ) = self.__calculate_base_column_block_quote(
                         stack_index, container_base_column, block_quote_base
                     )
+                    break
                 # print(f"container_base_column>{container_base_column}")
                 stack_index -= 1
         return container_base_column, block_quote_base, list_depth

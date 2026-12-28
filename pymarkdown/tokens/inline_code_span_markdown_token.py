@@ -59,6 +59,7 @@ class InlineCodeSpanMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_code_span,
+            MarkdownToken._token_inline_code_span_type_id,
             self.__compose_extra_data_field(),
             line_number=line_number,
             column_number=column_number,

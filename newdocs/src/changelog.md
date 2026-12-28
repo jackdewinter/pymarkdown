@@ -10,11 +10,28 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Added
 
-- None
+- [Issue 1809](https://github.com/jackdewinter/pymarkdown/issues/1809)
+    - Added script to pre-commit to enforce all bash scripts to be
+      marked as executable under Git
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
 
+- [Issue 1757](https://github.com/jackdewinter/pymarkdown/issues/1757)
+    - Fixes issue with Md007 not computing the start of a new list properly
+      with subsequent lists under a block quote.
+- [Issue 1763](https://github.com/jackdewinter/pymarkdown/issues/1763)
+    - Fixed issue where an assert was thrown if a list was immediately
+      followed by a fenced code block.
+- [Issue 1764](https://github.com/jackdewinter/pymarkdown/issues/1764)
+    - Fixed issue where fixing a document with a list that needed both
+      leading newline and trailing newline caused an exception.
+- [Issue 1767](https://github.com/jackdewinter/pymarkdown/issues/1767)
+    - Fixed issue with dropping replacement markers at the start of
+      a fixed line of a SetExt heading.
+- [Issue 1781](https://github.com/jackdewinter/pymarkdown/issues/1781)
+    - Fixed an assertion when a line containing a pipe is followed by a
+      list or an indented continuation with the Markdown Tables extension enabled.
 - [Issue 1792](https://github.com/jackdewinter/pymarkdown/issues/1792)
     - Fixed assertions on a tab in the text of a line that starts two containers
 
@@ -23,6 +40,10 @@
 
 - [Issue 1784](https://github.com/jackdewinter/pymarkdown/issues/1784)
     - Brought scripts into sync with each other
+- [Issue 1791](https://github.com/jackdewinter/pymarkdown/issues/1791)
+    - Improved performance of token `is_*` functions.
+- [Issue 1801](https://github.com/jackdewinter/pymarkdown/issues/1801)
+    - Improved performance of `__look_back_in_document_for_block_quote` method
 
 ## Version 0.9.43 - 2026-12-13
 

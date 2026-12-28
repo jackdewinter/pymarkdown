@@ -82,11 +82,5 @@
         "platform":"macos-latest",
         "timeout":7,
         "runOn":"current"
-    },
-    {
-        "python":"3.15",
-        "platform":"macos-latest",
-        "timeout":7,
-        "runOn":"current"
     }
 ]

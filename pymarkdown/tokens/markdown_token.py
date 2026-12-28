@@ -12,6 +12,8 @@ from pymarkdown.general.position_marker import PositionMarker
 from pymarkdown.plugin_manager.bad_plugin_fix_error import BadPluginFixError
 from pymarkdown.plugin_manager.plugin_modify_context import PluginModifyContext
 
+# pylint: disable=too-many-lines
+
 
 class MarkdownTokenClass(Enum):
     """
@@ -33,43 +35,125 @@ class MarkdownToken:
     extra_data_separator = ":"
 
     _end_token_prefix = "end-"
+    _end_token_type_id_modifier = 128
 
     _token_pragma = "pragma"
+    _token_pragma_type_id = 1
     _token_end_of_stream = "end-of-stream"
-
-    _token_task_list = "task-list"
-    _token_front_matter = "front-matter"
+    _token_end_of_stream_type_id = 2
 
     _token_block_quote = "block-quote"
+    _token_block_quote_type_id = 16
+    _token_block_quote_end_type_id = (
+        _token_block_quote_type_id + _end_token_type_id_modifier
+    )
     _token_unordered_list_start = "ulist"
+    _token_unordered_list_start_type_id = 17
+    _token_unordered_list_start_end_type_id = (
+        _token_unordered_list_start_type_id + _end_token_type_id_modifier
+    )
     _token_ordered_list_start = "olist"
+    _token_ordered_list_start_type_id = 18
+    _token_ordered_list_start_end_type_id = (
+        _token_ordered_list_start_type_id + _end_token_type_id_modifier
+    )
     _token_new_list_item = "li"
+    _token_new_list_item_type_id = 19
 
-    _token_paragraph = "para"
     _token_blank_line = "BLANK"
+    _token_blank_line_type_id = 32
+    _token_paragraph = "para"
+    _token_paragraph_type_id = 33
+    _token_paragraph_end_type_id = (
+        _token_paragraph_type_id + _end_token_type_id_modifier
+    )
     _token_atx_heading = "atx"
+    _token_atx_heading_type_id = 34
+    _token_atx_heading_end_type_id = (
+        _token_atx_heading_type_id + _end_token_type_id_modifier
+    )
     _token_setext_heading = "setext"
+    _token_setext_heading_type_id = 35
+    _token_setext_heading_end_type_id = (
+        _token_setext_heading_type_id + _end_token_type_id_modifier
+    )
     _token_thematic_break = "tbreak"
+    _token_thematic_break_type_id = 36
     _token_link_reference_definition = "link-ref-def"
+    _token_link_reference_definition_type_id = 37
     _token_html_block = "html-block"
+    _token_html_block_type_id = 38
+    _token_html_block_end_type_id = (
+        _token_html_block_type_id + _end_token_type_id_modifier
+    )
     _token_fenced_code_block = "fcode-block"
+    _token_fenced_code_block_type_id = 39
+    _token_fenced_code_block_end_type_id = (
+        _token_fenced_code_block_type_id + _end_token_type_id_modifier
+    )
     _token_indented_code_block = "icode-block"
-    _token_text = "text"
-    _token_table_main = "table"
-    _token_table_header = "table-header"
-    _token_table_header_item = "table-header-item"
-    _token_table_body = "table-body"
-    _token_table_row = "table-row"
-    _token_table_row_item = "table-row-item"
+    _token_indented_code_block_type_id = 40
+    _token_indented_code_block_end_type_id = (
+        _token_indented_code_block_type_id + _end_token_type_id_modifier
+    )
 
+    _token_front_matter = "front-matter"
+    _token_front_matter_type_id = 48
+    _token_table_main = "table"
+    _token_table_main_type_id = 49
+    _token_table_main_end_type_id = (
+        _token_table_main_type_id + _end_token_type_id_modifier
+    )
+    _token_table_header = "table-header"
+    _token_table_header_type_id = 50
+    _token_table_header_end_type_id = (
+        _token_table_header_type_id + _end_token_type_id_modifier
+    )
+    _token_table_header_item = "table-header-item"
+    _token_table_header_item_type_id = 51
+    _token_table_header_item_end_type_id = (
+        _token_table_header_item_type_id + _end_token_type_id_modifier
+    )
+    _token_table_body = "table-body"
+    _token_table_body_type_id = 52
+    _token_table_row = "table-row"
+    _token_table_row_type_id = 53
+    _token_table_row_end_type_id = (
+        _token_table_row_type_id + _end_token_type_id_modifier
+    )
+    _token_table_row_item = "table-row-item"
+    _token_table_row_item_type_id = 54
+    _token_table_row_item_end_type_id = (
+        _token_table_row_item_type_id + _end_token_type_id_modifier
+    )
+
+    _token_text = "text"
+    _token_text_type_id = 64
     _token_inline_code_span = "icode-span"
+    _token_inline_code_span_type_id = 65
     _token_inline_hard_break = "hard-break"
+    _token_inline_hard_break_type_id = 66
     _token_inline_uri_autolink = "uri-autolink"
+    _token_inline_uri_autolink_type_id = 67
     _token_inline_email_autolink = "email-autolink"
+    _token_inline_email_autolink_type_id = 68
     _token_inline_raw_html = "raw-html"
+    _token_inline_raw_html_type_id = 69
     _token_inline_emphasis = "emphasis"
+    _token_inline_emphasis_type_id = 70
+    _token_inline_emphasis_end_type_id = (
+        _token_inline_emphasis_type_id + _end_token_type_id_modifier
+    )
     _token_inline_link = "link"
+    _token_inline_link_type_id = 71
+    _token_inline_link_end_type_id = (
+        _token_inline_link_type_id + _end_token_type_id_modifier
+    )
     _token_inline_image = "image"
+    _token_inline_image_type_id = 72
+
+    _token_task_list = "task-list"
+    _token_task_list_type_id = 75
 
     # pylint: disable=too-many-arguments
     def __init__(
@@ -84,6 +168,7 @@ class MarkdownToken:
         can_force_close: bool = True,
         requires_end_token: bool = False,
         is_special: bool = False,
+        type_id: int = 0,
     ):
         """
         Initialize an instance of the MarkdownToken class.
@@ -103,6 +188,7 @@ class MarkdownToken:
             self.__requires_end_token,
             self.__can_force_close,
             self.__is_special,
+            self.__type_id,
         ) = (
             token_name,
             token_class,
@@ -113,6 +199,7 @@ class MarkdownToken:
             requires_end_token,
             can_force_close,
             is_special,
+            type_id,
         )
 
     # pylint: enable=too-many-arguments
@@ -141,6 +228,13 @@ class MarkdownToken:
         Returns the name associated with the token.
         """
         return self.__token_name
+
+    @property
+    def type_id(self) -> int:
+        """
+        TBD
+        """
+        return self.__type_id
 
     @property
     def is_container(self) -> bool:
@@ -216,7 +310,8 @@ class MarkdownToken:
         """
         Returns whether the current token is an end element.
         """
-        return bool(self.token_name.startswith(MarkdownToken._end_token_prefix))
+        return self.type_id >= MarkdownToken._end_token_type_id_modifier
+        # return bool(self.token_name.startswith(MarkdownToken._end_token_prefix))
 
     @property
     def is_block(self) -> bool:
@@ -240,38 +335,43 @@ class MarkdownToken:
         """
         Returns whether the current token is the end of stream element.
         """
-        return self.token_name == MarkdownToken._token_end_of_stream
+        return self.type_id == MarkdownToken._token_end_of_stream_type_id
+        # return self.token_name == MarkdownToken._token_end_of_stream
 
     @property
     def is_pragma(self) -> bool:
         """
         Returns whether the current token is the pragma element.
         """
-        return self.token_name == MarkdownToken._token_pragma
+        return self.type_id == MarkdownToken._token_pragma_type_id
+        # return self.token_name == MarkdownToken._token_pragma
 
     @property
     def is_blank_line(self) -> bool:
         """
         Returns whether the current token is the blank line element.
         """
-        return self.token_name == MarkdownToken._token_blank_line
+        return self.__type_id == MarkdownToken._token_blank_line_type_id
+        # return self.token_name == MarkdownToken._token_blank_line
 
     @property
     def is_block_quote_start(self) -> bool:
         """
         Returns whether the current token is a block quote.
         """
-        return self.token_name == MarkdownToken._token_block_quote
+        return self.__type_id == MarkdownToken._token_block_quote_type_id
+        # return self.token_name == MarkdownToken._token_block_quote
 
     @property
     def is_block_quote_end(self) -> bool:
         """
         Returns whether the current token is a block quote.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_block_quote
-        )
+        return self.type_id == MarkdownToken._token_block_quote_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_block_quote
+        # )
 
     @property
     def is_list_start(self) -> bool:
@@ -292,35 +392,47 @@ class MarkdownToken:
         """
         Returns whether the current token is an unordered list element.
         """
-        return self.token_name == MarkdownToken._token_unordered_list_start
+        return self.__type_id == MarkdownToken._token_unordered_list_start_type_id
+        # return self.token_name == MarkdownToken._token_unordered_list_start
 
     @property
     def is_ordered_list_start(self) -> bool:
         """
         Returns whether the current token is an ordered list element.
         """
-        return self.token_name == MarkdownToken._token_ordered_list_start
+        return self.__type_id == MarkdownToken._token_ordered_list_start_type_id
+        # return self.token_name == MarkdownToken._token_ordered_list_start
 
     @property
     def is_unordered_list_end(self) -> bool:
         """
         Returns whether the current token is an unordered list end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix
-            + MarkdownToken._token_unordered_list_start
-        )
+        return self.type_id == MarkdownToken._token_unordered_list_start_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix
+        #     + MarkdownToken._token_unordered_list_start
+        # )
 
     @property
     def is_ordered_list_end(self) -> bool:
         """
         Returns whether the current token is an ordered list end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_ordered_list_start
-        )
+        return self.type_id == MarkdownToken._token_ordered_list_start_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_ordered_list_start
+        # )
+
+    @property
+    def is_new_list_item(self) -> bool:
+        """
+        Returns whether the current token is a list item element.
+        """
+        return self.__type_id == MarkdownToken._token_new_list_item_type_id
+        # return self.token_name == MarkdownToken._token_new_list_item
 
     @property
     def is_container_end_token(self) -> bool:
@@ -347,13 +459,6 @@ class MarkdownToken:
         )
 
     @property
-    def is_new_list_item(self) -> bool:
-        """
-        Returns whether the current token is a list item element.
-        """
-        return self.token_name == MarkdownToken._token_new_list_item
-
-    @property
     def is_any_list_token(self) -> bool:
         """
         Returns whether the current token is a list item element or a list element.
@@ -365,178 +470,65 @@ class MarkdownToken:
         """
         Returns whether the current token is a paragraph element.
         """
-        return self.token_name == MarkdownToken._token_paragraph
+        return self.type_id == MarkdownToken._token_paragraph_type_id
+        # return self.token_name == MarkdownToken._token_paragraph
 
     @property
     def is_paragraph_end(self) -> bool:
         """
         Returns whether the current token is a paragraph end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_paragraph
-        )
+        return self.type_id == MarkdownToken._token_paragraph_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_paragraph
+        # )
 
     @property
     def is_thematic_break(self) -> bool:
         """
         Returns whether the current token is a thematic break element.
         """
-        return self.token_name == MarkdownToken._token_thematic_break
-
-    @property
-    def is_front_matter(self) -> bool:
-        """
-        Returns whether the current token is the front matter element.
-        """
-        return self.token_name == MarkdownToken._token_front_matter
-
-    @property
-    def is_task_list(self) -> bool:
-        """
-        Returns whether the current token is the task list element.
-        """
-        return self.token_name == MarkdownToken._token_task_list
-
-    @property
-    def is_text(self) -> bool:
-        """
-        Returns whether the current token is a text element.
-        """
-        return self.token_name == MarkdownToken._token_text
-
-    @property
-    def is_special_text(self) -> bool:
-        """
-        Returns whether the current token is a special text element.
-        """
-        return bool(self.is_text and self.is_special)
+        return self.type_id == MarkdownToken._token_thematic_break_type_id
+        # return self.token_name == MarkdownToken._token_thematic_break
 
     @property
     def is_setext_heading(self) -> bool:
         """
         Returns whether the current token is a setext heading element.
         """
-        return self.token_name == MarkdownToken._token_setext_heading
+        return self.type_id == MarkdownToken._token_setext_heading_type_id
+        # return self.token_name == MarkdownToken._token_setext_heading
 
     @property
     def is_setext_heading_end(self) -> bool:
         """
         Returns whether the current token is a setext heading end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_setext_heading
-        )
+        return self.type_id == MarkdownToken._token_setext_heading_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_setext_heading
+        # )
 
     @property
     def is_atx_heading(self) -> bool:
         """
         Returns whether the current token is an atx element.
         """
-        return self.token_name == MarkdownToken._token_atx_heading
+        return self.type_id == MarkdownToken._token_atx_heading_type_id
+        # return self.token_name == MarkdownToken._token_atx_heading
 
     @property
     def is_atx_heading_end(self) -> bool:
         """
         Returns whether the current token is an atx heading end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_atx_heading
-        )
-
-    @property
-    def is_table(self) -> bool:
-        """
-        Returns whether the current token is a table main element.
-        """
-        return self.token_name == MarkdownToken._token_table_main
-
-    @property
-    def is_table_end(self) -> bool:
-        """
-        Returns whether the current token is the end of a table element.
-        """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_table_main
-        )
-
-    @property
-    def is_table_header(self) -> bool:
-        """
-        Returns whether the current token is a header item from a table.
-        """
-        return self.token_name == MarkdownToken._token_table_header
-
-    @property
-    def is_table_header_item(self) -> bool:
-        """
-        Returns whether the current token is a header item from a table.
-        """
-        return self.token_name == MarkdownToken._token_table_header_item
-
-    @property
-    def is_table_header_item_end(self) -> bool:
-        """
-        Returns whether the current token is a header item from a table.
-        """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_table_header_item
-        )
-
-    @property
-    def is_table_header_end(self) -> bool:
-        """
-        Returns whether the current token is a paragraph end element.
-        """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_table_header
-        )
-
-    @property
-    def is_table_row(self) -> bool:
-        """
-        Returns whether the current token is a row item from a table.
-        """
-        return self.token_name == MarkdownToken._token_table_row
-
-    @property
-    def is_table_row_end(self) -> bool:
-        """
-        Returns whether the current token is a row item from a table.
-        """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_table_row
-        )
-
-    @property
-    def is_table_body(self) -> bool:
-        """
-        Returns whether the current token is a body from a table.
-        """
-        return self.token_name == MarkdownToken._token_table_body
-
-    @property
-    def is_table_row_item(self) -> bool:
-        """
-        Returns whether the current token is a row item from a table.
-        """
-        return self.token_name == MarkdownToken._token_table_row_item
-
-    @property
-    def is_table_row_item_end(self) -> bool:
-        """
-        Returns whether the current token is a row item from a table.
-        """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_table_row_item
-        )
+        return self.type_id == MarkdownToken._token_atx_heading_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_atx_heading
+        # )
 
     @property
     def is_code_block(self) -> bool:
@@ -557,73 +549,208 @@ class MarkdownToken:
         """
         Returns whether the current token is an indented code block element.
         """
-        return self.token_name == MarkdownToken._token_indented_code_block
+        return self.type_id == MarkdownToken._token_indented_code_block_type_id
+        # return self.token_name == MarkdownToken._token_indented_code_block
 
     @property
     def is_indented_code_block_end(self) -> bool:
         """
         Returns whether the current token is an indented code block end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix
-            + MarkdownToken._token_indented_code_block
-        )
+        return self.type_id == MarkdownToken._token_indented_code_block_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix
+        #     + MarkdownToken._token_indented_code_block
+        # )
 
     @property
     def is_fenced_code_block(self) -> bool:
         """
         Returns whether the current token is a fenced code block element.
         """
-        return self.token_name == MarkdownToken._token_fenced_code_block
+        return self.type_id == MarkdownToken._token_fenced_code_block_type_id
+        # return self.token_name == MarkdownToken._token_fenced_code_block
 
     @property
     def is_fenced_code_block_end(self) -> bool:
         """
         Returns whether the current token is a fenced code block element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_fenced_code_block
-        )
+        return self.type_id == MarkdownToken._token_fenced_code_block_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_fenced_code_block
+        # )
 
     @property
     def is_link_reference_definition(self) -> bool:
         """
         Returns whether the current token is a link reference definition element.
         """
-        return self.token_name == MarkdownToken._token_link_reference_definition
+        return self.type_id == MarkdownToken._token_link_reference_definition_type_id
+        # return self.token_name == MarkdownToken._token_link_reference_definition
 
     @property
     def is_html_block(self) -> bool:
         """
         Returns whether the current token is a html block element.
         """
-        return self.token_name == MarkdownToken._token_html_block
+        return self.type_id == MarkdownToken._token_html_block_type_id
+        # return self.token_name == MarkdownToken._token_html_block
 
     @property
     def is_html_block_end(self) -> bool:
         """
         Returns whether the current token is a html block element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_html_block
-        )
+        return self.type_id == MarkdownToken._token_html_block_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_html_block
+        # )
+
+    @property
+    def is_front_matter(self) -> bool:
+        """
+        Returns whether the current token is the front matter element.
+        """
+        return self.type_id == MarkdownToken._token_front_matter_type_id
+        # return self.token_name == MarkdownToken._token_front_matter
+
+    @property
+    def is_table(self) -> bool:
+        """
+        Returns whether the current token is a table main element.
+        """
+        return self.type_id == MarkdownToken._token_table_main_type_id
+        # return self.token_name == MarkdownToken._token_table_main
+
+    @property
+    def is_table_end(self) -> bool:
+        """
+        Returns whether the current token is the end of a table element.
+        """
+        return self.type_id == MarkdownToken._token_table_main_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_table_main
+        # )
+
+    @property
+    def is_table_header(self) -> bool:
+        """
+        Returns whether the current token is a header item from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_header_type_id
+        # return self.token_name == MarkdownToken._token_table_header
+
+    @property
+    def is_table_header_end(self) -> bool:
+        """
+        Returns whether the current token is a paragraph end element.
+        """
+        return self.type_id == MarkdownToken._token_table_header_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_table_header
+        # )
+
+    @property
+    def is_table_header_item(self) -> bool:
+        """
+        Returns whether the current token is a header item from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_header_item_type_id
+        # return self.token_name == MarkdownToken._token_table_header_item
+
+    @property
+    def is_table_header_item_end(self) -> bool:
+        """
+        Returns whether the current token is a header item from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_header_item_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_table_header_item
+        # )
+
+    @property
+    def is_table_row(self) -> bool:
+        """
+        Returns whether the current token is a row item from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_row_type_id
+        # return self.token_name == MarkdownToken._token_table_row
+
+    @property
+    def is_table_row_end(self) -> bool:
+        """
+        Returns whether the current token is a row item from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_row_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_table_row
+        # )
+
+    @property
+    def is_table_body(self) -> bool:
+        """
+        Returns whether the current token is a body from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_body_type_id
+        # return self.token_name == MarkdownToken._token_table_body
+
+    @property
+    def is_table_row_item(self) -> bool:
+        """
+        Returns whether the current token is a row item from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_row_item_type_id
+        # return self.token_name == MarkdownToken._token_table_row_item
+
+    @property
+    def is_table_row_item_end(self) -> bool:
+        """
+        Returns whether the current token is a row item from a table.
+        """
+        return self.type_id == MarkdownToken._token_table_row_item_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_table_row_item
+        # )
+
+    @property
+    def is_text(self) -> bool:
+        """
+        Returns whether the current token is a text element.
+        """
+        return self.__type_id == MarkdownToken._token_text_type_id
+        # return self.token_name == MarkdownToken._token_text
+
+    @property
+    def is_special_text(self) -> bool:
+        """
+        Returns whether the current token is a special text element.
+        """
+        return bool(self.is_text and self.is_special)
 
     @property
     def is_inline_code_span(self) -> bool:
         """
         Returns whether the current token is a code span element.
         """
-        return self.token_name == MarkdownToken._token_inline_code_span
+        return self.type_id == MarkdownToken._token_inline_code_span_type_id
+        # return self.token_name == MarkdownToken._token_inline_code_span
 
     @property
     def is_inline_hard_break(self) -> bool:
         """
         Returns whether the current token is a hard break element.
         """
-        return self.token_name == MarkdownToken._token_inline_hard_break
+        return self.type_id == MarkdownToken._token_inline_hard_break_type_id
+        # return self.token_name == MarkdownToken._token_inline_hard_break
 
     @property
     def is_inline_autolink(self) -> bool:
@@ -637,62 +764,78 @@ class MarkdownToken:
         """
         Returns whether the current token is an uri autolink element.
         """
-        return self.token_name == MarkdownToken._token_inline_uri_autolink
+        return self.type_id == MarkdownToken._token_inline_uri_autolink_type_id
+        # return self.token_name == MarkdownToken._token_inline_uri_autolink
 
     @property
     def is_inline_email_autolink(self) -> bool:
         """
         Returns whether the current token is an email autolink element.
         """
-        return self.token_name == MarkdownToken._token_inline_email_autolink
+        return self.type_id == MarkdownToken._token_inline_email_autolink_type_id
+        # return self.token_name == MarkdownToken._token_inline_email_autolink
 
     @property
     def is_inline_raw_html(self) -> bool:
         """
         Returns whether the current token is an email autolink element.
         """
-        return self.token_name == MarkdownToken._token_inline_raw_html
+        return self.type_id == MarkdownToken._token_inline_raw_html_type_id
+        # return self.token_name == MarkdownToken._token_inline_raw_html
 
     @property
     def is_inline_emphasis(self) -> bool:
         """
         Returns whether the current token is an emphasis element.
         """
-        return self.token_name == MarkdownToken._token_inline_emphasis
+        return self.type_id == MarkdownToken._token_inline_emphasis_type_id
+        # return self.token_name == MarkdownToken._token_inline_emphasis
 
     @property
     def is_inline_emphasis_end(self) -> bool:
         """
         Returns whether the current token is an emphasis end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_inline_emphasis
-        )
+        return self.type_id == MarkdownToken._token_inline_emphasis_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_inline_emphasis
+        # )
 
     @property
     def is_inline_link(self) -> bool:
         """
         Returns whether the current token is a link element.
         """
-        return self.token_name == MarkdownToken._token_inline_link
+        return self.type_id == MarkdownToken._token_inline_link_type_id
+        # return self.token_name == MarkdownToken._token_inline_link
 
     @property
     def is_inline_link_end(self) -> bool:
         """
         Returns whether the current token is a link end element.
         """
-        return (
-            self.token_name
-            == MarkdownToken._end_token_prefix + MarkdownToken._token_inline_link
-        )
+        return self.type_id == MarkdownToken._token_inline_link_end_type_id
+        # return (
+        #     self.token_name
+        #     == MarkdownToken._end_token_prefix + MarkdownToken._token_inline_link
+        # )
 
     @property
     def is_inline_image(self) -> bool:
         """
         Returns whether the current token is an image element.
         """
-        return self.token_name == MarkdownToken._token_inline_image
+        return self.type_id == MarkdownToken._token_inline_image_type_id
+        # return self.token_name == MarkdownToken._token_inline_image
+
+    @property
+    def is_task_list(self) -> bool:
+        """
+        Returns whether the current token is the task list element.
+        """
+        return self.type_id == MarkdownToken._token_task_list_type_id
+        # return self.token_name == MarkdownToken._token_task_list
 
     def adjust_line_number(
         self, context: PluginModifyContext, adjust_delta: int
@@ -837,6 +980,9 @@ class EndMarkdownToken(MarkdownToken):
             "",
             line_number=line_number,
             column_number=column_number,
+            type_id=(
+                MarkdownToken._end_token_type_id_modifier + start_markdown_token.type_id
+            ),
         )
         self.__compose_data_field()
 

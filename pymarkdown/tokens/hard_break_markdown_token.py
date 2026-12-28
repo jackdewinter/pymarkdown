@@ -34,6 +34,7 @@ class HardBreakMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_hard_break,
+            MarkdownToken._token_inline_hard_break_type_id,
             MarkdownToken.extra_data_separator.join(
                 [
                     self.__line_end,

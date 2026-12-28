@@ -21,6 +21,7 @@ class InlineMarkdownToken(MarkdownToken):
     def __init__(
         self,
         token_name: str,
+        type_id: int,
         extra_data: Optional[str],
         line_number: int = 0,
         column_number: int = 0,
@@ -43,6 +44,7 @@ class InlineMarkdownToken(MarkdownToken):
             can_force_close=can_force_close,
             requires_end_token=requires_end_token,
             is_special=is_special,
+            type_id=type_id,
         )
 
 

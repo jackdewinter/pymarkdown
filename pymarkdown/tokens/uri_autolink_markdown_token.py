@@ -34,7 +34,6 @@ class UriAutolinkMarkdownToken(InlineMarkdownToken):
 
     __raw_html_percent_escape_ascii_chars = '"%[\\]^`{}|'
 
-    # pylint: disable=too-many-arguments
     def __init__(
         self,
         autolink_text: str,
@@ -52,6 +51,7 @@ class UriAutolinkMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_uri_autolink,
+            MarkdownToken._token_inline_uri_autolink_type_id,
             (
                 f"1:{self.__autolink_text}"
                 if self.__add_http_prefix
@@ -60,8 +60,6 @@ class UriAutolinkMarkdownToken(InlineMarkdownToken):
             line_number=line_number,
             column_number=column_number,
         )
-
-    # pylint: enable=too-many-arguments
 
     # pylint: disable=protected-access
     @staticmethod

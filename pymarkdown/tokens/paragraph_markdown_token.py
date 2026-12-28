@@ -45,6 +45,7 @@ class ParagraphMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_paragraph,
+            MarkdownToken._token_paragraph_type_id,
             "",
             position_marker=position_marker,
             requires_end_token=True,

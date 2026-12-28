@@ -38,6 +38,7 @@ class EmphasisMarkdownToken(InlineMarkdownToken):
         InlineMarkdownToken.__init__(
             self,
             MarkdownToken._token_inline_emphasis,
+            MarkdownToken._token_inline_emphasis_type_id,
             MarkdownToken.extra_data_separator.join(
                 [str(emphasis_length), emphasis_character]
             ),

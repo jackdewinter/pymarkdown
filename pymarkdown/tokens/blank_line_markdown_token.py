@@ -43,6 +43,7 @@ class BlankLineMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_blank_line,
+            MarkdownToken._token_blank_line_type_id,
             extracted_whitespace,
             line_number=line_number,
             column_number=column_number,

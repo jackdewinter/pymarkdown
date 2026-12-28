@@ -45,6 +45,7 @@ class ThematicBreakMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_thematic_break,
+            MarkdownToken._token_thematic_break_type_id,
             self.__compose_extra_data_field(),
             position_marker=position_marker,
             extracted_whitespace=extracted_whitespace,

@@ -44,6 +44,7 @@ class HtmlBlockMarkdownToken(LeafMarkdownToken):
         LeafMarkdownToken.__init__(
             self,
             MarkdownToken._token_html_block,
+            MarkdownToken._token_html_block_type_id,
             "",
             line_number=line_number,
             column_number=column_number,

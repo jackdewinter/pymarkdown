@@ -21,6 +21,7 @@ class ContainerMarkdownToken(MarkdownToken):
     def __init__(
         self,
         token_name: str,
+        type_id: int,
         extra_data: str,
         line_number: int = 0,
         column_number: int = 0,
@@ -38,6 +39,7 @@ class ContainerMarkdownToken(MarkdownToken):
             column_number=column_number,
             position_marker=position_marker,
             requires_end_token=True,
+            type_id=type_id,
         )
 
 

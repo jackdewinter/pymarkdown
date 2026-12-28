@@ -330,17 +330,23 @@ class ListBlockCreateNewHandler:
                 current_container_blocks,
                 container_depth,
             )
-            if requeue_line_info:
-                return [], None, requeue_line_info
         else:
             POGGER.debug(
                 "NOT list-in-process>>$",
                 parser_state.token_stack[last_list_index],
             )
-            container_level_tokens, _ = parser_state.close_open_blocks_fn(
-                parser_state, was_forced=True
+            container_level_tokens, requeue_line_info = (
+                parser_state.close_open_blocks_fn(
+                    parser_state,
+                    was_forced=True,
+                    caller_can_handle_requeue=True,
+                    requeue_reset=True,
+                )
             )
             emit_li = False
+
+        if requeue_line_info:
+            return [], None, requeue_line_info
 
         assert (
             container_level_tokens is not None
