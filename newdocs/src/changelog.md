@@ -29,6 +29,9 @@
 - [Issue 1781](https://github.com/jackdewinter/pymarkdown/issues/1781)
     - Fixed an assertion when a line containing a pipe is followed by a
       list or an indented continuation with the Markdown Tables extension enabled.
+- [Issue 1813](https://github.com/jackdewinter/pymarkdown/issues/1813)
+    - Fixed `stern` mode for Rule Md013 to trigger on any long line that has a
+      break point, and to not trigger on a long line without one.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed

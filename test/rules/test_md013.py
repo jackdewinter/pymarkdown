@@ -496,7 +496,7 @@ def test_md013_good_medium_line_with_long_last_word_with_config_stern(
     scanner_default: MarkdownScanner,
 ) -> None:
     """
-    Test to make sure this rule does not trigger with a document that
+    Test to make sure this rule does trigger with a document that
     contains a single line the crosses the normal 80 character limit
     with a 31 character last "word" and stern mode active.
     """
@@ -601,7 +601,7 @@ def test_md013_bad_medium_line_with_long_last_word_with_config_stern(
     """
 
     # Arrange
-    source_path, _ = __generate_source_path(
+    source_path, abs_source_path = __generate_source_path(
         "bad_medium_line_with_very_long_last_word.md",
     )
     supplied_arguments = [
@@ -612,7 +612,10 @@ def test_md013_bad_medium_line_with_long_last_word_with_config_stern(
         source_path,
     ]
 
-    expected_results = ExpectedResults()
+    expected_results = ExpectedResults(
+        return_code=1,
+        expected_output=f"""{abs_source_path}:1:1: MD013: Line length [Expected: 80, Actual: 102] (line-length)""",
+    )
 
     # Act
     execute_results = scanner_default.invoke_main(arguments=supplied_arguments)
@@ -1451,6 +1454,100 @@ this is a really long line which _should not_ be ignored because of the pymarkdo
         expected_results = ExpectedResults(
             return_code=1,
             expected_output=f"""{source_path}:3:1: MD013: Line length [Expected: 80, Actual: 97] (line-length)""",
+        )
+
+        # Act
+        execute_results = scanner_default.invoke_main(arguments=supplied_arguments)
+
+        # Assert
+        execute_results.assert_results(expected_results=expected_results)
+
+
+@pytest.mark.rules
+def test_md013_issue_1813(scanner_default: MarkdownScanner) -> None:
+    """
+    Test to make sure that stern mode triggers on long lines with whitespace
+    before or after the limit, and does not trigger on a long line without any.
+    """
+
+    # Arrange
+    markdown_content = """# Title
+
+This line has spaces past the eighty character limit, so it could be wrapped by hand easily.
+
+This is a real sample line that is a grand total of 81 wonderful characters long.
+
+This-is-a-real-sample-line-that's-a-total-of-101-characters-long-without-any-whitespace--like-an-URL.
+"""
+    with tempfile.TemporaryDirectory(dir=os.getcwd()) as tmp_dir_path:
+        source_path = write_temporary_configuration(
+            markdown_content,
+            directory=tmp_dir_path,
+            file_name_suffix=".md",
+        )
+        supplied_arguments = [
+            "--set",
+            "plugins.md013.stern=$!True",
+            "--strict-config",
+            "scan",
+            source_path,
+        ]
+
+        expected_results = ExpectedResults(
+            return_code=1,
+            expected_output=f"""{source_path}:3:1: MD013: Line length [Expected: 80, Actual: 92] (line-length)
+{source_path}:5:1: MD013: Line length [Expected: 80, Actual: 81] (line-length)""",
+        )
+
+        # Act
+        execute_results = scanner_default.invoke_main(arguments=supplied_arguments)
+
+        # Assert
+        execute_results.assert_results(expected_results=expected_results)
+
+
+@pytest.mark.rules
+def test_md013_issue_1813_leading_characters(scanner_default: MarkdownScanner) -> None:
+    """
+    Test to make sure that stern mode does not count the whitespace around leading
+    heading and block quote characters, or indentation, as a place to break a line.
+    """
+
+    # Arrange
+    long_word = "x" * 90
+    markdown_content = f"""# {long_word}
+
+## one {long_word}
+
+> {long_word}
+> one {long_word}
+>
+> > {long_word}
+
+- item
+
+  {long_word}
+  one {long_word}
+"""
+    with tempfile.TemporaryDirectory(dir=os.getcwd()) as tmp_dir_path:
+        source_path = write_temporary_configuration(
+            markdown_content,
+            directory=tmp_dir_path,
+            file_name_suffix=".md",
+        )
+        supplied_arguments = [
+            "--set",
+            "plugins.md013.stern=$!True",
+            "--strict-config",
+            "scan",
+            source_path,
+        ]
+
+        expected_results = ExpectedResults(
+            return_code=1,
+            expected_output=f"""{source_path}:3:1: MD013: Line length [Expected: 80, Actual: 97] (line-length)
+{source_path}:6:1: MD013: Line length [Expected: 80, Actual: 96] (line-length)
+{source_path}:13:1: MD013: Line length [Expected: 80, Actual: 96] (line-length)""",
         )
 
         # Act

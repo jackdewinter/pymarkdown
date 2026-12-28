@@ -22,6 +22,7 @@ class RuleMd013(RulePlugin):
     """
 
     __maximum_line_length = 99999
+    __leading_characters = "#> \t"
 
     def __init__(self) -> None:
         """
@@ -215,15 +216,20 @@ class RuleMd013(RulePlugin):
             if self.__strict_mode:
                 trigger_rule = True
             else:
+                # Look for a break point past the limit or, in stern mode, anywhere
+                # after the leading characters.
+                search_index = compare_length
+                if self.__stern_mode:
+                    search_index, _ = (
+                        ParserHelper.collect_while_one_of_characters_verified(
+                            line, 0, RuleMd013.__leading_characters
+                        )
+                    )
                 next_space_index, _ = ParserHelper.extract_until_spaces(
-                    line, compare_length
+                    line, search_index
                 )
                 # print("next_index=" + str(next_space_index))
-                trigger_rule = (
-                    line_length == next_space_index
-                    if self.__stern_mode
-                    else line_length != next_space_index
-                )
+                trigger_rule = line_length != next_space_index
 
             if trigger_rule:
                 extra_error_information = (
