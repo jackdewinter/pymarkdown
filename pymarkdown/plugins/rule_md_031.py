@@ -914,7 +914,46 @@ class RuleMd031(RulePlugin):
             removed_list_token = cast(
                 ListStartMarkdownToken, self.__removed_container_stack_token
             )
+
             if removed_list_token.leading_spaces is not None:
+                # This may look like a kludge, but it is a simplification that
+                # avoids having to pass extra variables around and delay adding
+                # the Fixer record for the previous issue here instead of adding
+                # it where it was declared.
+                #
+                # In edge cases, this rule needs to fix both the start and the
+                # and of given list to include extra newlines. When that happens,
+                # a Fixer entry is appended for the newlines at the start of the
+                # `leading_spaces` field, and the code in this function is supposed
+                # to add the newlines at the end. However, because a Fixer entry
+                # was already added for the start, adding another Fixer entry for
+                # the same field of the same token produces a failure.
+                #
+                # This code solves that issue by recognizing that the start already
+                # appended that Fixer record, and modifies the `field_value` of that
+                # record to include the modification, instead of adding it with
+                # another Fixer record.
+                if self.__fix_requests:
+                    previous_token = self.__fix_requests[-1].token
+                    previous_plugin_action = self.__fix_requests[-1].plugin_action
+                    previous_field_name = self.__fix_requests[-1].field_name
+                    previous_field_value = self.__fix_requests[-1].field_value
+                    assert isinstance(previous_field_value, str)
+
+                    are_tokens_equal = (
+                        self.__removed_container_stack_token == previous_token
+                    )
+                    are_plugin_actions_equal = previous_plugin_action == "next_token"
+                    are_field_names_equal = previous_field_name == "leading_spaces"
+                    if (
+                        are_tokens_equal
+                        and are_plugin_actions_equal
+                        and are_field_names_equal
+                    ):  # pragma: no cover
+                        self.__fix_requests[-1].field_value = (
+                            previous_field_value + "\n"
+                        )
+                        return
                 split_spaces = removed_list_token.leading_spaces.split("\n")
                 split_spaces.append("")
             else:

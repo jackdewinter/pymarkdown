@@ -16,8 +16,8 @@ import pytest
 @pytest.mark.parametrize("prefix", ["", "!"], ids=["link", "image"])
 @pytest.mark.parametrize(
     "label",
-    ["\nthe guide", "the guide\n", "the\nguide", "  \nthe guide"],
-    ids=["leading", "trailing", "middle", "hard-break"],
+    ["\nthe guide", "the guide\n", "the\nguide", "  \nthe guide", "the guide  \n"],
+    ids=["leading", "trailing", "middle", "leading-hard-break", "trailing-hard-break"],
 )
 def test_extra_issue_1793_fix(
     scanner_default: MarkdownScanner, prefix: str, label: str
@@ -26,6 +26,7 @@ def test_extra_issue_1793_fix(
     document_source = f"# Title\n\nSee {prefix}[{label}](guide.md) for details.\n"
     with create_temporary_markdown_file(document_source) as source_path:
         original_bytes = Path(source_path).read_bytes()
+        # Run fix twice on the same clean file. Both passes must preserve every byte.
         for _ in range(2):
             result = scanner_default.invoke_main(
                 arguments=["fix", source_path], suppress_first_line_heading_rule=False
@@ -74,6 +75,8 @@ def test_extra_issue_1793_scan(scanner_default: MarkdownScanner) -> None:
 @pytest.mark.parametrize(
     "label, fixed",
     [
+        ("  \nthe guide", "  \nthe guide"),
+        ("the guide  \n", "the guide  \n"),
         ("the guide \n", "the guide\n"),
         ("the guide\t\n", "the guide\n"),
         ("\n  the  guide \n", "\n  the  guide\n"),
@@ -158,6 +161,7 @@ def _assert_md039_fix(
         expected_bytes = (
             expected.replace("\n", "\r\n") if use_crlf else expected
         ).encode()
+        # Only the first pass may report a fix (3). The second must be a no-op (0).
         for code in (3 if expected != document else 0, 0):
             result = scanner.invoke_main(
                 arguments=["-d", "*", "-e", "md039", "fix", source_path],
