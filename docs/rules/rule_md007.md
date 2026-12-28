@@ -156,10 +156,6 @@ the `indent` value multiplied by the list depth minus `1`.  If that value
 differs from the actual indent, the list item start element or the new list item
 element is adjusted to start at that calculated location.
 
-If moving a list marker to the left could make a following block part of the
-list item, MD007 leaves the list unchanged. A scan still reports the indentation
-so you can adjust it without changing which item contains the block.
-
 Therefore, for the above example:
 
 ```Markdown
