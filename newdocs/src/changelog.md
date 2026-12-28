@@ -24,6 +24,10 @@
 - [Issue 1767](https://github.com/jackdewinter/pymarkdown/issues/1767)
     - Fixed issue with dropping replacement markers at the start of
       a fixed line of a SetExt heading.
+- [Issue 1794](https://github.com/jackdewinter/pymarkdown/issues/1794)
+    - MD031 now recognizes a blank line before a list item that starts with a
+      fenced code block. When a blank is missing, the fix inserts it before
+      the item rather than separating the fence from its list marker.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
