@@ -92,7 +92,8 @@ class ListBlockCreateNewHandler:
 
         tabbed_whitespace_to_add = None
         tabbed_adjust = -1
-        if "\t" in original_line:
+        # Tabs past the marker and the character after it do not affect the list.
+        if "\t" in original_line[: index + 2]:
             (
                 tabbed_whitespace_to_add,
                 tabbed_adjust,
