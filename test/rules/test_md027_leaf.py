@@ -3,6 +3,7 @@ Module to provide tests related to the MD027 rule.
 """
 
 import os
+from test.markdown_scanner import MarkdownScanner
 from test.rules.utils import (
     calculate_fix_tests,
     execute_fix_test,
@@ -10,6 +11,7 @@ from test.rules.utils import (
     id_test_plug_rule_fn,
     pluginRuleTest,
 )
+from test.utils import assert_file_is_as_expected, write_temporary_configuration
 
 import pytest
 
@@ -1190,6 +1192,276 @@ scanTests = [
 > a real test
 """,
     ),
+    pluginRuleTest(
+        "good_block_quote_setext_h2_backslash_hard_break",
+        source_file_contents="""> a\\
+> b
+> -
+""",
+        fix_expected_output="",
+        fix_expected_return_code=0,
+        fix_expected_file_contents="""> a\\
+> b
+> -
+""",
+    ),
+    pluginRuleTest(
+        "good_block_quote_setext_h1_backslash_hard_break",
+        source_file_contents="""> a\\
+> b
+> =
+""",
+        fix_expected_output="",
+        fix_expected_return_code=0,
+        fix_expected_file_contents="""> a\\
+> b
+> =
+""",
+    ),
+    pluginRuleTest(
+        "good_block_quote_setext_h2_two_space_hard_break",
+        source_file_contents="""> a\a\a
+> b
+> -
+""".replace("\a", " "),
+        fix_expected_output="",
+        fix_expected_return_code=0,
+        fix_expected_file_contents="""> a\a\a
+> b
+> -
+""".replace("\a", " "),
+    ),
+    pluginRuleTest(
+        "good_block_quote_setext_h1_two_space_hard_break",
+        source_file_contents="""> a\a\a
+> b
+> =
+""".replace("\a", " "),
+        fix_expected_output="",
+        fix_expected_return_code=0,
+        fix_expected_file_contents="""> a\a\a
+> b
+> =
+""".replace("\a", " "),
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_indent_all",
+        disable_rules=__plugin_disable_md023,
+        source_file_contents=""">  a\\
+>  b
+>  -
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:1:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+{temp_source_path}:3:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\\
+> b
+> -
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h1_two_space_hard_break_indent_all",
+        disable_rules=__plugin_disable_md023,
+        source_file_contents=""">  a\a\a
+>  b
+>  =
+""".replace("\a", " "),
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:1:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+{temp_source_path}:3:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\a\a
+> b
+> =
+""".replace("\a", " "),
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_indent_second_line",
+        source_file_contents="""> a\\
+>  b
+> -
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\\
+> b
+> -
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h1_two_space_hard_break_indent_second_line",
+        source_file_contents="""> a\a\a
+>  b
+> =
+""".replace("\a", " "),
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\a\a
+> b
+> =
+""".replace("\a", " "),
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_misaligned",
+        source_file_contents=""" > a\\
+>  b
+ > -
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents=""" > a\\
+> b
+ > -
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_plus_one_misaligned",
+        source_file_contents=""" > a\\
+ >  b
+> -
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:4: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents=""" > a\\
+ > b
+> -
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_multiple_backslash_hard_breaks",
+        source_file_contents="""> a\\
+>  b\\
+>  c
+> -
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+{temp_source_path}:3:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\\
+> b\\
+> c
+> -
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h1_multiple_two_space_hard_breaks",
+        source_file_contents="""> a\a\a
+>  b\a\a
+>  c
+> =
+""".replace("\a", " "),
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+{temp_source_path}:3:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\a\a
+> b\a\a
+> c
+> =
+""".replace("\a", " "),
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_followed_by_paragraph",
+        source_file_contents="""> a\\
+> b
+> -
+>
+>  after
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:5:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\\
+> b
+> -
+>
+> after
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_nested",
+        source_file_contents="""> > a\\
+> >  b
+> > -
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:5: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> > a\\
+> > b
+> > -
+""",
+    ),
+    pluginRuleTest(
+        "disabled_bad_block_quote_setext_h2_backslash_hard_break_second_line",
+        source_file_contents="""> a\\
+<!-- pyml disable-next-line no-multiple-space-blockquote-->
+>  b
+> -
+""",
+        scan_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_return_code=0,
+        fix_expected_file_contents="""> a\\
+<!-- pyml disable-next-line no-multiple-space-blockquote-->
+>  b
+> -
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_in_list",
+        disable_rules=__plugin_disable_md022,
+        source_file_contents="""> 1. a\\
+>    b
+>    ---
+>
+>  after
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:5:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> 1. a\\
+>    b
+>    ---
+>
+> after
+""",
+    ),
+    pluginRuleTest(
+        "bad_block_quote_setext_h2_backslash_hard_break_then_emphasis",
+        source_file_contents="""> a\\
+>  *b*
+> -
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:2:3: MD027: Multiple spaces after blockquote symbol (no-multiple-space-blockquote)
+""",
+        fix_expected_file_contents="""> a\\
+> *b*
+> -
+""",
+    ),
+    pluginRuleTest(
+        "good_block_quote_setext_h2_backslash_hard_break_in_link",
+        source_file_contents="""> [a\\
+> b](/url)
+> -
+""",
+        fix_expected_output="",
+        fix_expected_return_code=0,
+        fix_expected_file_contents="""> [a\\
+> b](/url)
+> -
+""",
+    ),
     #
     # add table
     #
@@ -1214,3 +1486,52 @@ def test_md027_fix(test: pluginRuleTest) -> None:
     Execute a parameterized fix test for plugin md001.
     """
     execute_fix_test(test)
+
+
+@pytest.mark.rules
+@pytest.mark.parametrize(
+    "source_contents,expected_contents,expect_first_fix",
+    [
+        ("> a\\\n> b\n> -\n", "> a\\\n> b\n> -\n", False),
+        ("> a\\\n> b\n> =\n", "> a\\\n> b\n> =\n", False),
+        ("> a  \n> b\n> -\n", "> a  \n> b\n> -\n", False),
+        ("> a  \n> b\n> =\n", "> a  \n> b\n> =\n", False),
+        (">  a\\\n>  b\n>  -\n", "> a\\\n> b\n> -\n", True),
+        (">  a  \n>  b\n>  =\n", "> a  \n> b\n> =\n", True),
+        ("> a\\\n>  b\\\n>  c\n> -\n", "> a\\\n> b\\\n> c\n> -\n", True),
+        ("> a  \n>  b  \n>  c\n> =\n", "> a  \n> b  \n> c\n> =\n", True),
+    ],
+)
+def test_md027_setext_hard_break_fix_idempotent(
+    source_contents: str, expected_contents: str, expect_first_fix: bool
+) -> None:
+    """
+    Verify hard breaks in quoted Setext headings are preserved and fixing is idempotent.
+    """
+    scanner = MarkdownScanner()
+    temp_source_path = write_temporary_configuration(
+        source_contents, file_name_suffix=".md"
+    )
+    try:
+        first_fix = scanner.invoke_main(
+            arguments=["-d", "md041,md023", "fix", temp_source_path]
+        )
+        if expect_first_fix:
+            first_fix.assert_results(f"Fixed: {temp_source_path}", "", 3)
+        else:
+            first_fix.assert_results("", "", 0)
+        assert_file_is_as_expected(temp_source_path, expected_contents)
+
+        second_fix = scanner.invoke_main(
+            arguments=["-d", "md041,md023", "fix", temp_source_path]
+        )
+        second_fix.assert_results("", "", 0)
+        assert_file_is_as_expected(temp_source_path, expected_contents)
+
+        post_scan = scanner.invoke_main(
+            arguments=["-d", "md041,md023", "scan", temp_source_path]
+        )
+        post_scan.assert_results("", "", 0)
+    finally:
+        if os.path.exists(temp_source_path):
+            os.remove(temp_source_path)
