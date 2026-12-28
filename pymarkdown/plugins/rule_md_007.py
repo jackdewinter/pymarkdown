@@ -121,41 +121,45 @@ class RuleMd007(RulePlugin):
     def __check_list_boundary(
         self, context: PluginScanContext, token: MarkdownToken
     ) -> None:
-        # Moving a nested marker left can make the next block of the parent
-        # part of the last nested item. Keep the whole list aligned in that case.
-        stack = self.__container_manager.container_token_stack
-        if self.__closed_list_indent:
-            if token.is_leaf:
-                leading = cast(LeafMarkdownToken, token).extracted_whitespace
-                if leading and (
-                    token.column_number > self.__closed_list_indent
-                    or token.is_html_block
-                    or token.is_setext_heading
-                ):
-                    self.__unsafe_indent = True
-            elif (
-                token.is_block_quote_start or token.is_ordered_list_start
-            ) and token.column_number > self.__closed_list_indent:
-                self.__unsafe_indent = True
-            self.__closed_list_indent = 0
-
-        if not token.is_list_end:
+        if not self.__pending_fixes:
             return
 
-        if any(parent.is_list_start for parent in stack[:-1]):
+        stack = self.__container_manager.container_token_stack
+        if token.is_list_end:
             closed = cast(ListStartMarkdownToken, stack[-1])
             last = closed.last_new_list_token or closed
             if last in self.__pending_fixes:
-                # One column for the marker and one for the following space.
-                self.__closed_list_indent = (
-                    last.column_number + 1 - self.__pending_fixes[last]
+                # Keep the smallest continuation indent across consecutive ends.
+                indent = last.column_number + 1 - self.__pending_fixes[last]
+                self.__closed_list_indent = min(
+                    self.__closed_list_indent or indent, indent
                 )
-        else:
+            return
+
+        # Wait for the first token after the list, even at the top level.
+        if self.__closed_list_indent:
+            overlaps = self.__would_capture_block(token)
+            self.__closed_list_indent = 0
+            if overlaps:
+                self.__unsafe_indent = True
+                # Keep adjacent lists together when one could contain the other.
+                if token.is_unordered_list_start:
+                    return
+        if not any(parent.is_list_start for parent in stack):
             if not self.__unsafe_indent:
                 for item, delta in self.__pending_fixes.items():
                     self.__check_apply_fix(context, item, delta)
             self.__pending_fixes.clear()
             self.__unsafe_indent = False
+
+    def __would_capture_block(self, token: MarkdownToken) -> bool:
+        overlaps = token.column_number > self.__closed_list_indent
+        if token.is_leaf:
+            leading = cast(LeafMarkdownToken, token).extracted_whitespace
+            return bool(
+                leading and (overlaps or token.is_html_block or token.is_setext_heading)
+            )
+        return overlaps and (token.is_block_quote_start or token.is_any_list_token)
 
     def __calculate_base_column_ordered_list(
         self, stack_index: int, ignore_list_starts: bool, container_base_column: int
@@ -323,6 +327,19 @@ class RuleMd007(RulePlugin):
         #   f"{calculated_column_number},block_quote_base={block_quote_base}")
         if adjusted_column_number > calculated_column_number:
             if context.in_fix_mode:
+                if block_quote_base and token.is_list_start:
+                    # In a quote, the parser can store an under-indented parent
+                    # paragraph as a continuation instead of closing the list.
+                    quoted = cast(ListStartMarkdownToken, token)
+                    if quoted.leading_spaces and any(
+                        calculated_column_number + 2
+                        <= len(spaces)
+                        < quoted.indent_level - block_quote_base
+                        for spaces in quoted.leading_spaces.split(
+                            ParserHelper.newline_character
+                        )
+                    ):
+                        self.__unsafe_indent = True
                 self.__pending_fixes[token] = (
                     adjusted_column_number - calculated_column_number
                 )
