@@ -38,6 +38,9 @@
 - [Issue 1812](https://github.com/jackdewinter/pymarkdown/issues/1812)
     - Fixed issue where a hard break in SetExt headings caused Md027
       to improperly fix the Markdown.
+- [Issue 1795](https://github.com/jackdewinter/pymarkdown/issues/1795)
+    - Fixed issue where fixing Md046 moved the code and the closing fence out of
+      the list or block quote that holds them, and moved any pragma after them.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
