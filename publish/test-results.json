@@ -1324,7 +1324,7 @@
         },
         {
             "name": "test.rules.test_md027_leaf",
-            "totalTests": 103,
+            "totalTests": 168,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
