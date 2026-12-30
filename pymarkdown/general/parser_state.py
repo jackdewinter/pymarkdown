@@ -349,7 +349,7 @@ class ParserState:
         """
         last_stack_index = len(self.token_stack) - 1
         while (
-            not self.token_stack[last_stack_index].is_document
+            last_stack_index > 0
             and not self.token_stack[last_stack_index].is_block_quote
         ):
             last_stack_index -= 1
@@ -361,10 +361,7 @@ class ParserState:
         If no block quotes are found, 0 is returned.
         """
         last_stack_index = len(self.token_stack) - 1
-        while (
-            not self.token_stack[last_stack_index].is_document
-            and not self.token_stack[last_stack_index].is_list
-        ):
+        while last_stack_index > 0 and not self.token_stack[last_stack_index].is_list:
             last_stack_index -= 1
         return last_stack_index
 
@@ -374,7 +371,7 @@ class ParserState:
         If no container tokens are found, 0 is returned.
         """
         last_stack_index = len(self.token_stack) - 1
-        while not self.token_stack[last_stack_index].is_document and not (
+        while last_stack_index > 0 and not (
             self.token_stack[last_stack_index].is_block_quote
             or self.token_stack[last_stack_index].is_list
         ):
@@ -424,7 +421,7 @@ class ParserState:
             self.__last_block_quote_markdown_token_index,
         ) = (None, None)
         self.__copy_of_last_block_quote_markdown_token = None
-        if not self.token_stack[last_stack_index].is_document:
+        if last_stack_index > 0:
             self.__last_block_quote_stack_token = self.token_stack[last_stack_index]
             markdown_token = self.token_stack[last_stack_index].matching_markdown_token
             assert (
@@ -449,7 +446,7 @@ class ParserState:
         self.__x1_token = None
         self.__copy_of_x1_token = None
         self.__x1_token_index = -1
-        if not self.token_stack[x1].is_document:
+        if x1 > 0:
             matching_token = self.token_stack[x1].matching_markdown_token
             assert matching_token is not None
             assert isinstance(matching_token, ListStartMarkdownToken)

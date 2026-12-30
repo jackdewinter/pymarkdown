@@ -147,6 +147,10 @@ class ContainerGrabBag:
         self.__log_initial_values()
 
     def __log_initial_values(self) -> None:
+
+        if not POGGER.is_debug_enabled:
+            return
+
         # Booleans
         self.__log_read_write_value("did_blank", self.__did_blank)
         self.__log_read_write_value(
@@ -239,11 +243,13 @@ class ContainerGrabBag:
 
     @staticmethod
     def __log_read_only_value(value_name: str, value_object: Any) -> None:
-        POGGER.debug("CGB(ReadOnly): '$'=:$:", value_name, value_object)
+        if POGGER.is_debug_enabled:
+            POGGER.debug("CGB(ReadOnly): '$'=:$:", value_name, value_object)
 
     @staticmethod
     def __log_read_write_value(value_name: str, value_object: Any) -> None:
-        POGGER.debug("CGB(ReadWrite): '$'=:$:", value_name, value_object)
+        if POGGER.is_debug_enabled:
+            POGGER.debug("CGB(ReadWrite): '$'=:$:", value_name, value_object)
 
     # pylint: enable=too-many-arguments
     @property

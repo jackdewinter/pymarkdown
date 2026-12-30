@@ -224,7 +224,7 @@ class IndentedLeafBlockProcessor:
         assert (
             len(ex_space) >= 4
         ), "An indented code block must be indented by at least 4 spaces."
-        was_indented = not parser_state.token_stack[-2].is_document
+        was_indented = len(parser_state.token_stack) > 2
         fex_space, fex_space_index, split_tab = TabHelper.find_tabified_string(
             original_line,
             position_marker.text_to_parse,
