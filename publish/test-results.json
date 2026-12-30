@@ -1324,7 +1324,7 @@
         },
         {
             "name": "test.rules.test_md027_leaf",
-            "totalTests": 103,
+            "totalTests": 168,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1492,7 +1492,7 @@
         },
         {
             "name": "test.rules.test_md046",
-            "totalTests": 44,
+            "totalTests": 46,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1845,6 +1845,14 @@
         {
             "name": "test.test_markdown_extra_issue_1762",
             "totalTests": 19,
+            "failedTests": 0,
+            "errorTests": 0,
+            "skippedTests": 0,
+            "elapsedTimeInMilliseconds": 0
+        },
+        {
+            "name": "test.test_markdown_extra_issue_1764",
+            "totalTests": 3,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
