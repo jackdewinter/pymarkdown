@@ -218,7 +218,7 @@ class IndentedLeafBlockProcessor:
             if tabbed_text is not None:
                 return tabbed_text, column_index, False
 
-        was_indented = not parser_state.token_stack[-2].is_document
+        was_indented = len(parser_state.token_stack) > 2
         return TabHelper.find_tabified_string(
             original_line,
             text_to_parse,

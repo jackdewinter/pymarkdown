@@ -32,27 +32,45 @@ class StackToken:
     """
 
     _stack_base_document = "document"
+    _stack_base_document_type_id = 1
+
     _stack_unordered_list = "ulist"
+    _stack_unordered_list_type_id = 2
     _stack_ordered_list = "olist"
+    _stack_ordered_list_type_id = 3
     _stack_html_block = "html-block"
+    _stack_html_block_type_id = 4
     _stack_block_quote = "block-quote"
+    _stack_block_quote_type_id = 5
     _stack_fenced_code = "fcode-block"
+    _stack_fenced_code_type_id = 6
     _stack_indented_code = "icode-block"
+    _stack_indented_code_type_id = 7
     _stack_paragraph = "para"
+    _stack_paragraph_type_id = 8
     _stack_link_definition = "linkdef"
+    _stack_link_definition_type_id = 9
     _stack_table_rows = "table-rows"
+    _stack_table_rows_type_id = 10
 
     def __init__(
         self,
         type_name: str,
+        type_id: int,
         matching_markdown_token: Optional[MarkdownToken] = None,
         extra_data: Optional[str] = None,
     ) -> None:
         """
         Initialize an instance of the StackToken class.
         """
-        self.__type_name, self.__extra_data, self.__matching_markdown_token = (
+        (
+            self.__type_name,
+            self.__type_id,
+            self.__extra_data,
+            self.__matching_markdown_token,
+        ) = (
             type_name,
+            type_id,
             extra_data,
             matching_markdown_token,
         )
@@ -69,7 +87,7 @@ class StackToken:
         Overrides the default implementation
         """
         assert isinstance(other, StackToken), "Cover other objects."
-        return self.type_name == other.type_name and self.extra_data == other.extra_data
+        return self.__type_id == other.type_id and self.extra_data == other.extra_data
 
     @property
     def type_name(self) -> str:
@@ -77,6 +95,13 @@ class StackToken:
         Returns the type name associated with this stack token.
         """
         return self.__type_name
+
+    @property
+    def type_id(self) -> int:
+        """
+        TBD
+        """
+        return self.__type_id
 
     @property
     def extra_data(self) -> Optional[str]:
@@ -128,21 +153,21 @@ class StackToken:
         """
         Is this stack token a document token?
         """
-        return self.type_name == self._stack_base_document
+        return self.type_id == self._stack_base_document_type_id
 
     @property
     def is_unordered_list(self) -> bool:
         """
         Is this stack token the unordered list token?
         """
-        return self.type_name == self._stack_unordered_list
+        return self.type_id == self._stack_unordered_list_type_id
 
     @property
     def is_ordered_list(self) -> bool:
         """
         Is this stack token the ordered list token?
         """
-        return self.type_name == self._stack_ordered_list
+        return self.type_id == self._stack_ordered_list_type_id
 
     @property
     def is_list(self) -> bool:
@@ -156,7 +181,7 @@ class StackToken:
         """
         Is this stack token a html block token?
         """
-        return self.type_name == self._stack_html_block
+        return self.type_id == self._stack_html_block_type_id
 
     @property
     def is_code_block(self) -> bool:
@@ -170,42 +195,42 @@ class StackToken:
         """
         Is this stack token a fenced code block token?
         """
-        return self.type_name == self._stack_fenced_code
+        return self.type_id == self._stack_fenced_code_type_id
 
     @property
     def is_indented_code_block(self) -> bool:
         """
         Is this stack token an indented code block token?
         """
-        return self.type_name == self._stack_indented_code
+        return self.type_id == self._stack_indented_code_type_id
 
     @property
     def is_block_quote(self) -> bool:
         """
         Is this stack token a block quote token?
         """
-        return self.type_name == self._stack_block_quote
+        return self.type_id == self._stack_block_quote_type_id
 
     @property
     def is_paragraph(self) -> bool:
         """
         Is this stack token a paragraph token?
         """
-        return self.type_name == self._stack_paragraph
+        return self.type_id == self._stack_paragraph_type_id
 
     @property
     def was_link_definition_started(self) -> bool:
         """
         Is this stack token a link definition started token?
         """
-        return self.type_name == self._stack_link_definition
+        return self.type_id == self._stack_link_definition_type_id
 
     @property
     def was_table_block_started(self) -> bool:
         """
         Is this stack token a table block token?
         """
-        return self.type_name == self._stack_table_rows
+        return self.type_id == self._stack_table_rows_type_id
 
 
 class DocumentStackToken(StackToken):
@@ -217,7 +242,11 @@ class DocumentStackToken(StackToken):
         """
         Initialize an instance of the DocumentStackToken class.
         """
-        StackToken.__init__(self, StackToken._stack_base_document)
+        StackToken.__init__(
+            self,
+            StackToken._stack_base_document,
+            StackToken._stack_base_document_type_id,
+        )
 
 
 class ParagraphStackToken(StackToken):
@@ -232,6 +261,7 @@ class ParagraphStackToken(StackToken):
         StackToken.__init__(
             self,
             StackToken._stack_paragraph,
+            StackToken._stack_paragraph_type_id,
             matching_markdown_token=matching_markdown_token,
         )
 
@@ -248,6 +278,7 @@ class BlockQuoteStackToken(StackToken):
         StackToken.__init__(
             self,
             StackToken._stack_block_quote,
+            StackToken._stack_block_quote_type_id,
             matching_markdown_token=matching_markdown_token,
         )
 
@@ -264,6 +295,7 @@ class IndentedCodeBlockStackToken(StackToken):
         StackToken.__init__(
             self,
             StackToken._stack_indented_code,
+            StackToken._stack_indented_code_type_id,
             matching_markdown_token=matching_markdown_token,
         )
 
@@ -291,6 +323,7 @@ class FencedCodeBlockStackToken(StackToken):
         StackToken.__init__(
             self,
             StackToken._stack_fenced_code,
+            StackToken._stack_fenced_code_type_id,
             matching_markdown_token=matching_markdown_token,
             extra_data=":".join(
                 [
@@ -332,6 +365,7 @@ class ListStackToken(StackToken):
     def __init__(
         self,
         type_name: str,
+        type_id: int,
         indent_level: int,
         list_character: str,
         ws_before_marker: int,
@@ -360,6 +394,7 @@ class ListStackToken(StackToken):
         StackToken.__init__(
             self,
             type_name,
+            type_id,
             matching_markdown_token=matching_markdown_token,
             extra_data=":".join(
                 [
@@ -443,6 +478,7 @@ class OrderedListStackToken(ListStackToken):
         ListStackToken.__init__(
             self,
             StackToken._stack_ordered_list,
+            StackToken._stack_ordered_list_type_id,
             indent_level,
             list_character,
             ws_before_marker,
@@ -475,6 +511,7 @@ class UnorderedListStackToken(ListStackToken):
         ListStackToken.__init__(
             self,
             StackToken._stack_unordered_list,
+            StackToken._stack_unordered_list_type_id,
             indent_level,
             list_character,
             ws_before_marker,
@@ -502,6 +539,7 @@ class HtmlBlockStackToken(StackToken):
         StackToken.__init__(
             self,
             StackToken._stack_html_block,
+            StackToken._stack_html_block_type_id,
             matching_markdown_token=matching_markdown_token,
             extra_data=extra_data,
         )
@@ -549,7 +587,11 @@ class LinkDefinitionStackToken(StackToken):
         self.__continuation_lines: List[str] = []
         self.__unmodified_lines: List[str] = []
         # self.__original_lines: List[str] = []
-        StackToken.__init__(self, StackToken._stack_link_definition)
+        StackToken.__init__(
+            self,
+            StackToken._stack_link_definition,
+            StackToken._stack_link_definition_type_id,
+        )
 
     @property
     def extracted_whitespace(self) -> Optional[str]:
@@ -654,7 +696,9 @@ class TableBlockStackToken(StackToken):
 
         self.__continuation_lines: List[str] = []
         self.__unmodified_lines: List[str] = []
-        StackToken.__init__(self, StackToken._stack_table_rows)
+        StackToken.__init__(
+            self, StackToken._stack_table_rows, StackToken._stack_table_rows_type_id
+        )
 
     @property
     def extracted_whitespace(self) -> Optional[str]:

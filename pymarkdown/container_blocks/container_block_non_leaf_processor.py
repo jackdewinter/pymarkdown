@@ -54,10 +54,13 @@ class ContainerBlockNonLeafProcessor:
             position_marker,
             grab_bag,
         )
-        if ContainerBlockNonLeafProcessor.__look_for_override(
-            parser_state,
-            position_marker,
-            grab_bag,
+        if (
+            not grab_bag.requeue_line_info
+            and ContainerBlockNonLeafProcessor.__look_for_override(
+                parser_state,
+                position_marker,
+                grab_bag,
+            )
         ):
             ContainerBlockNonLeafProcessor.__handle_normal_containers(
                 parser_state,
@@ -301,10 +304,11 @@ class ContainerBlockNonLeafProcessor:
                     leading_whitespace,
                     grab_bag,
                 )
-                (
-                    grab_bag.did_indent_processing,
-                    grab_bag.was_indent_already_processed,
-                ) = (True, bool(grab_bag.container_depth))
+                if not grab_bag.requeue_line_info:
+                    (
+                        grab_bag.did_indent_processing,
+                        grab_bag.was_indent_already_processed,
+                    ) = (True, bool(grab_bag.container_depth))
             POGGER.debug("parser_state.token_document=$", parser_state.token_document)
 
     @staticmethod
@@ -594,34 +598,48 @@ class ContainerBlockNonLeafProcessor:
                 break
         POGGER.debug(">stack_index:$:", found_stack_index)
         if found_stack_index:
-            grab_bag.have_pre_processed_indent = True
-            close_tokens, _ = parser_state.close_open_blocks_fn(
-                parser_state,
-                include_lists=True,
-                include_block_quotes=True,
-                was_forced=True,
-                until_this_index=found_stack_index,
+            ContainerBlockNonLeafProcessor.__handle_leading_whitespace_found(
+                parser_state, position_marker, grab_bag, found_stack_index
             )
-            grab_bag.extend_container_tokens(close_tokens)
-            ind = parser_state.find_last_container_on_stack()
-            if parser_state.token_stack[ind].is_list:
-                ind2 = parser_state.find_last_block_quote_on_stack()
-                block_quote_end_index = (
-                    grab_bag.indent_used_by_container + 1 if ind2 else 0
-                )
-                extra_indent = 1 if grab_bag.container_depth else 0
-                list_token = cast(
-                    ListStartMarkdownToken,
-                    parser_state.token_stack[ind].matching_markdown_token,
-                )
-                POGGER.debug("__handle_leading_whitespace>>list_token>>$", list_token)
-                list_token.add_leading_spaces(
-                    position_marker.text_to_parse[
-                        block_quote_end_index : grab_bag.indent_already_processed
-                        + extra_indent
-                    ]
-                )
-                POGGER.debug("__handle_leading_whitespace>>list_token>>$", list_token)
+
+    @staticmethod
+    def __handle_leading_whitespace_found(
+        parser_state: ParserState,
+        position_marker: PositionMarker,
+        grab_bag: ContainerGrabBag,
+        found_stack_index: int,
+    ) -> None:
+        close_tokens, requeue_line_info = parser_state.close_open_blocks_fn(
+            parser_state,
+            include_lists=True,
+            include_block_quotes=True,
+            was_forced=True,
+            until_this_index=found_stack_index,
+            caller_can_handle_requeue=not grab_bag.container_depth,
+            requeue_reset=True,
+        )
+        if requeue_line_info:
+            grab_bag.requeue_line_info = requeue_line_info
+            return
+        grab_bag.have_pre_processed_indent = True
+        grab_bag.extend_container_tokens(close_tokens)
+        ind = parser_state.find_last_container_on_stack()
+        if parser_state.token_stack[ind].is_list:
+            ind2 = parser_state.find_last_block_quote_on_stack()
+            block_quote_end_index = grab_bag.indent_used_by_container + 1 if ind2 else 0
+            extra_indent = 1 if grab_bag.container_depth else 0
+            list_token = cast(
+                ListStartMarkdownToken,
+                parser_state.token_stack[ind].matching_markdown_token,
+            )
+            POGGER.debug("__handle_leading_whitespace>>list_token>>$", list_token)
+            list_token.add_leading_spaces(
+                position_marker.text_to_parse[
+                    block_quote_end_index : grab_bag.indent_already_processed
+                    + extra_indent
+                ]
+            )
+            POGGER.debug("__handle_leading_whitespace>>list_token>>$", list_token)
 
     @staticmethod
     def __handle_leading_whitespace_loop(

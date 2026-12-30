@@ -196,7 +196,7 @@ class FencedLeafBlockProcessor:
         parser_state: ParserState, position_marker: PositionMarker, original_line: str
     ) -> Tuple[bool, str]:
         reconstructed_line = position_marker.text_to_parse
-        was_indented = not parser_state.token_stack[-2].is_document
+        was_indented = len(parser_state.token_stack) > 2
         if is_bq_start := original_line.startswith(">"):
             indent_prefix: Optional[str] = None
         else:
@@ -338,7 +338,8 @@ class FencedLeafBlockProcessor:
             after_fence_in_original
         )
 
-        was_indented = not parser_state.token_stack[-2].is_document
+        was_indented = len(parser_state.token_stack) > 2
+
         indent_prefix: Optional[str] = (
             None
             if original_line.startswith(">")
@@ -1267,7 +1268,7 @@ class FencedLeafBlockProcessor:
             FencedCodeBlockStackToken, parser_state.token_stack[-1]
         )
         whitespace_start_count = fenced_stack_token.whitespace_start_count
-        was_indented = not parser_state.token_stack[-2].is_document
+        was_indented = len(parser_state.token_stack) > 2
 
         resolved_leaf_token_whitespace = ParserHelper.remove_all_from_text(
             leaf_token_whitespace

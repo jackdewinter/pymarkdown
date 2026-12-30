@@ -1276,7 +1276,7 @@
         },
         {
             "name": "test.rules.test_md023",
-            "totalTests": 119,
+            "totalTests": 121,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1492,7 +1492,7 @@
         },
         {
             "name": "test.rules.test_md046",
-            "totalTests": 44,
+            "totalTests": 46,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1820,10 +1820,10 @@
         },
         {
             "name": "test.test_markdown_extra_issue_1756",
-            "totalTests": 61,
+            "totalTests": 63,
             "failedTests": 0,
             "errorTests": 0,
-            "skippedTests": 9,
+            "skippedTests": 3,
             "elapsedTimeInMilliseconds": 0
         },
         {
@@ -1845,6 +1845,14 @@
         {
             "name": "test.test_markdown_extra_issue_1762",
             "totalTests": 19,
+            "failedTests": 0,
+            "errorTests": 0,
+            "skippedTests": 0,
+            "elapsedTimeInMilliseconds": 0
+        },
+        {
+            "name": "test.test_markdown_extra_issue_1764",
+            "totalTests": 3,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,

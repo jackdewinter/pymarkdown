@@ -16,6 +16,14 @@ repos:
     hooks:
     -   id: shfmt
         name: "Format: ShFmt"
+
+-   repo: local
+    hooks:
+    -   id: verify-install-requirements
+        name: "Scan:   Bash Scripts Are Executable"
+        language: system
+        pass_filenames: false
+        entry: pipenv run python utils/mark_bash_scripts_as_executable.py
 -   repo: local
     hooks:
     -   id: verify-install-requirements
