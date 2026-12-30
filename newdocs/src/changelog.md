@@ -29,6 +29,9 @@
 - [Issue 1767](https://github.com/jackdewinter/pymarkdown/issues/1767)
     - Fixed issue with dropping replacement markers at the start of
       a fixed line of a SetExt heading.
+- [Issue 1768](https://github.com/jackdewinter/pymarkdown/issues/1768)
+    - Fixing Md046 caused problems with indented code blocks and
+      fenced code blocks.
 - [Issue 1781](https://github.com/jackdewinter/pymarkdown/issues/1781)
     - Fixed an assertion when a line containing a pipe is followed by a
       list or an indented continuation with the Markdown Tables extension enabled.
@@ -42,6 +45,8 @@
     - Improved performance of token `is_*` functions.
 - [Issue 1801](https://github.com/jackdewinter/pymarkdown/issues/1801)
     - Improved performance of `__look_back_in_document_for_block_quote` method
+- [Issue 1820](https://github.com/jackdewinter/pymarkdown/issues/1820)
+    - Improved performance of 4 small issues
 
 ## Version 0.9.43 - 2026-12-13
 
