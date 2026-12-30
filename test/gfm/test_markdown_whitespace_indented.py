@@ -549,6 +549,49 @@ def test_whitespaces_indented_code_with_tabs_before_single_character_within_orde
 
 
 @pytest.mark.gfm
+def test_whitespaces_indented_code_with_tabs_before_within_quoted_list() -> None:
+    """
+    Test case: An indented code block with tabs inside a list in a block quote.
+    """
+
+    # Arrange
+    source_markdown = """- > - abc
+  >
+  > \t  \tdef"""
+    expected_tokens = [
+        "[ulist(1,1):-::2:]",
+        "[block-quote(1,3):  :  > \n  >\n  > ]",
+        "[ulist(1,5):-::6::\n]",
+        "[para(1,7):]",
+        "[text(1,7):abc:]",
+        "[end-para:::True]",
+        "[BLANK(2,4):]",
+        "[icode-block(3,11):\t  :]",
+        "[text(3,11):\tdef:]",
+        "[end-icode-block:::True]",
+        "[end-ulist:::True]",
+        "[end-block-quote:::True]",
+        "[end-ulist:::True]",
+    ]
+    expected_gfm = """<ul>
+<li>
+<blockquote>
+<ul>
+<li>
+<p>abc</p>
+<pre><code>\tdef
+</code></pre>
+</li>
+</ul>
+</blockquote>
+</li>
+</ul>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
 def test_whitespaces_indented_code_with_tabs_before_within_unordered_list_and_single_space() -> (
     None
 ):
