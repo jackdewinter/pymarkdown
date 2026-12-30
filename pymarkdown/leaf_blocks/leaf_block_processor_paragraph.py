@@ -405,7 +405,9 @@ class LeafBlockProcessorParagraph:
         # container tokens will not yet be added to the token_document.  As such,
         # make sure to construct a "proper" list that takes those into account
         # before checking to see if this is an issue.
-        adjusted_document = parser_state.token_document[:]
+        x = len(parser_state.token_document)
+        si = 0 if x <= 4 else -4
+        adjusted_document = parser_state.token_document[si:]
         assert (
             parser_state.same_line_container_tokens is not None
         ), "Should have some tokens."

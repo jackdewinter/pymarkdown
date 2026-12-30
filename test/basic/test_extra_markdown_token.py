@@ -11,8 +11,8 @@ def test_stack_token_equal() -> None:
     """
 
     # Arrange
-    token1 = StackToken("type1", extra_data="extra1")
-    token2 = StackToken("type1", extra_data="extra1")
+    token1 = StackToken("type1", 0, extra_data="extra1")
+    token2 = StackToken("type1", 0, extra_data="extra1")
 
     # Act
     are_equal = token1 == token2
@@ -27,8 +27,8 @@ def test_stack_token_not_equal_type() -> None:
     """
 
     # Arrange
-    token1 = StackToken("type1", extra_data="extra1")
-    token2 = StackToken("type2", extra_data="extra1")
+    token1 = StackToken("type1", 1, extra_data="extra1")
+    token2 = StackToken("type2", 2, extra_data="extra1")
 
     # Act
     are_equal = token1 == token2
@@ -43,8 +43,8 @@ def test_stack_token_not_equal_extra() -> None:
     """
 
     # Arrange
-    token1 = StackToken("type1", extra_data="extra1")
-    token2 = StackToken("type1", extra_data="extra2")
+    token1 = StackToken("type1", 1, extra_data="extra1")
+    token2 = StackToken("type1", 1, extra_data="extra2")
 
     # Act
     are_equal = token1 == token2
@@ -59,7 +59,7 @@ def test_stack_token_not_equal_not_same_type() -> None:
     """
 
     # Arrange
-    token1 = StackToken("type1", extra_data="extra1")
+    token1 = StackToken("type1", 1, extra_data="extra1")
     caught_exception = None
 
     # Act

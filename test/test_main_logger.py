@@ -236,7 +236,7 @@ def test_markdown_logger_stack_token_normal_output() -> None:
     """
 
     # Arrange
-    stack_token = StackToken("type", extra_data=None)
+    stack_token = StackToken("type", 0, extra_data=None)
 
     # Act
     stack_token_string = str(stack_token)
@@ -251,7 +251,7 @@ def test_markdown_logger_stack_token_extra_output() -> None:
     """
 
     # Arrange
-    stack_token = StackToken("type", extra_data="abc")
+    stack_token = StackToken("type", 0, extra_data="abc")
 
     # Act
     stack_token_string = str(stack_token)
