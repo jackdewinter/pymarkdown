@@ -996,11 +996,10 @@ class RuleMd027(RulePlugin):
         assert self.__last_leaf_token is not None
         setext_token = cast(SetextHeadingMarkdownToken, self.__last_leaf_token)
         pragma_count = sum(
-            1
+            bool(context.is_pragma_on_line(line_number))
             for line_number in range(
                 setext_token.original_line_number + 1, token.line_number
             )
-            if context.is_pragma_on_line(line_number)
         )
         return (
             self.__setext_start_bq_line_index
@@ -1326,6 +1325,26 @@ class RuleMd027(RulePlugin):
             column_number_delta=calculated_column_number,
         )
 
+    def __xxx(
+        self,
+        context: PluginScanContext,
+        text_token: TextMarkdownToken,
+        scoped_block_quote_token: BlockQuoteMarkdownToken,
+    ) -> None:
+
+        assert text_token.end_whitespace is not None
+        for line_number_delta, next_line in enumerate(
+            text_token.end_whitespace.split(ParserHelper.newline_character)
+        ):
+            found_index = next_line.find(ParserHelper.whitespace_split_character)
+            if found_index > 0 and not self.__report_setext_text_issue(
+                context,
+                text_token,
+                scoped_block_quote_token,
+                line_number_delta,
+            ):
+                break
+
     def __handle_text(
         self,
         context: PluginScanContext,
@@ -1341,19 +1360,7 @@ class RuleMd027(RulePlugin):
                     BlockQuoteMarkdownToken, self.__container_tokens[-1]
                 )
                 if text_token.end_whitespace:
-                    for line_number_delta, next_line in enumerate(
-                        text_token.end_whitespace.split(ParserHelper.newline_character)
-                    ):
-                        found_index = next_line.find(
-                            ParserHelper.whitespace_split_character
-                        )
-                        if found_index > 0 and not self.__report_setext_text_issue(
-                            context,
-                            token,
-                            scoped_block_quote_token,
-                            line_number_delta,
-                        ):
-                            break
+                    self.__xxx(context, text_token, scoped_block_quote_token)
                 elif (
                     self.__last_token is not None
                     and self.__last_token.is_inline_hard_break
