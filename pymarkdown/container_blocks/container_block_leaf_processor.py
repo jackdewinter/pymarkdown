@@ -745,6 +745,19 @@ class ContainerBlockLeafProcessor:
         grab_bag: ContainerGrabBag,
     ) -> Tuple[str, str, Optional[str]]:
         removed_leading_space = None
+        quote_prefix = grab_bag.text_removed_by_container
+        if (
+            quote_prefix
+            and quote_prefix.endswith("> ")
+            and parser_state.token_document[-1].is_blank_line
+            and grab_bag.original_line.startswith(quote_prefix[:-1] + "\t")
+        ):
+            # The quote consumes one column of a shared tab but stores only
+            # the marker. Keep the tab on the list for Markdown reconstruction.
+            list_columns = TabHelper.calculate_length("\t", len(quote_prefix) - 1) - 1
+            if 0 < list_columns <= len(extracted_leaf_whitespace):
+                new_ex = "\t" + extracted_leaf_whitespace[list_columns:]
+                return new_ex, extracted_leaf_whitespace, None
         if not (
             "\t" not in grab_bag.original_line
             or grab_bag.text_removed_by_container != "> "
@@ -1275,6 +1288,8 @@ class ContainerBlockLeafProcessor:
             ListStartMarkdownToken, stack_token.matching_markdown_token
         )
         indent_level = item.indent_level
+        # Container parsing already expanded tabs in both the prefix and the
+        # item's whitespace. A bare marker leaves no indent for the list.
         if (
             text_removed_by_container
             and text_removed_by_container.endswith("> ")

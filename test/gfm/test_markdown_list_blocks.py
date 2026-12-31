@@ -340,6 +340,42 @@ def test_list_blocks_237x() -> None:
 
 
 @pytest.mark.gfm
+def test_list_blocks_237_tab() -> None:
+    """
+    A tab after the shorter quote marker supplies both quote and list padding.
+    """
+
+    # Arrange
+    source_markdown = """   > - one
+>
+>\ttwo"""
+    expected_tokens = [
+        "[block-quote(1,4):   :   > \n>\n>]",
+        "[ulist(1,6):-::7::\n\t]",
+        "[para(1,8):]",
+        "[text(1,8):one:]",
+        "[end-para:::True]",
+        "[BLANK(2,2):]",
+        "[para(3,5):]",
+        "[text(3,5):two:]",
+        "[end-para:::True]",
+        "[end-ulist:::True]",
+        "[end-block-quote:::True]",
+    ]
+    expected_gfm = """<blockquote>
+<ul>
+<li>
+<p>one</p>
+<p>two</p>
+</li>
+</ul>
+</blockquote>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
 def test_list_blocks_237_nested() -> None:
     """
     A shorter quote prefix must preserve the second paragraph in the inner list.
@@ -731,6 +767,46 @@ def test_list_blocks_238a() -> None:
         "[block-quote(1,1)::]",
         "[block-quote(1,2)::>>\n>>\n  >  > ]",
         "[ulist(1,3):-::4::\n  ]",
+        "[para(1,5):]",
+        "[text(1,5):one:]",
+        "[end-para:::True]",
+        "[BLANK(2,3):]",
+        "[para(3,10):]",
+        "[text(3,10):two:]",
+        "[end-para:::True]",
+        "[end-ulist:::True]",
+        "[end-block-quote:::True]",
+        "[end-block-quote:::True]",
+    ]
+    expected_gfm = """<blockquote>
+<blockquote>
+<ul>
+<li>
+<p>one</p>
+<p>two</p>
+</li>
+</ul>
+</blockquote>
+</blockquote>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
+def test_list_blocks_238a_tab() -> None:
+    """
+    A wider nested quote prefix leaves one column of the tab for the list.
+    """
+
+    # Arrange
+    source_markdown = """>>- one
+>>
+  >  >\t two"""
+    expected_tokens = [
+        "[block-quote(1,1)::]",
+        "[block-quote(1,2)::>>\n>>\n  >  >]",
+        "[ulist(1,3):-::4::\n\t ]",
         "[para(1,5):]",
         "[text(1,5):one:]",
         "[end-para:::True]",
