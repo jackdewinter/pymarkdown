@@ -740,7 +740,7 @@
         },
         {
             "name": "test.gfm.test_markdown_whitespace_indented",
-            "totalTests": 63,
+            "totalTests": 67,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -764,7 +764,7 @@
         },
         {
             "name": "test.gfm.test_markdown_whitespace_paragraph",
-            "totalTests": 58,
+            "totalTests": 61,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1180,7 +1180,7 @@
         },
         {
             "name": "test.rules.test_md007",
-            "totalTests": 91,
+            "totalTests": 95,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
@@ -1829,6 +1829,14 @@
         {
             "name": "test.test_markdown_extra_issue_1757",
             "totalTests": 8,
+            "failedTests": 0,
+            "errorTests": 0,
+            "skippedTests": 0,
+            "elapsedTimeInMilliseconds": 0
+        },
+        {
+            "name": "test.test_markdown_extra_issue_1759",
+            "totalTests": 20,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
