@@ -45,6 +45,9 @@
 - [Issue 1781](https://github.com/jackdewinter/pymarkdown/issues/1781)
     - Fixed an assertion when a line containing a pipe is followed by a
       list or an indented continuation with the Markdown Tables extension enabled.
+- [Issue 1793](https://github.com/jackdewinter/pymarkdown/issues/1793)
+    - Fixed an assertion in the `fix` command when an inline link or image
+      label starts or ends with a line break.
 - [Issue 1812](https://github.com/jackdewinter/pymarkdown/issues/1812)
     - Fixed issue where a hard break in SetExt headings caused Md027
       to improperly fix the Markdown.
