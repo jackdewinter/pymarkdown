@@ -340,6 +340,52 @@ def test_list_blocks_237x() -> None:
 
 
 @pytest.mark.gfm
+def test_list_blocks_237_nested() -> None:
+    """
+    A shorter quote prefix must preserve the second paragraph in the inner list.
+    """
+
+    # Arrange
+    source_markdown = """  >  > - - one
+>>
+>>     two"""
+    expected_tokens = [
+        "[block-quote(1,3):  :  > ]",
+        "[block-quote(1,6)::  >  > \n>>\n>> ]",
+        "[ulist(1,8):-::9:]",
+        "[ulist(1,10):-::11:  :\n    ]",
+        "[para(1,12):]",
+        "[text(1,12):one:]",
+        "[end-para:::True]",
+        "[BLANK(2,3):]",
+        "[para(3,8):]",
+        "[text(3,8):two:]",
+        "[end-para:::True]",
+        "[end-ulist:::True]",
+        "[end-ulist:::True]",
+        "[end-block-quote:::True]",
+        "[end-block-quote:::True]",
+    ]
+    expected_gfm = """<blockquote>
+<blockquote>
+<ul>
+<li>
+<ul>
+<li>
+<p>one</p>
+<p>two</p>
+</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+</blockquote>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
 def test_list_blocks_237a() -> None:
     """
     Test case 237a:  variation of 237 properly indented

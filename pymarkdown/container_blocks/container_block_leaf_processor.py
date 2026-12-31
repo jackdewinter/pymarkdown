@@ -1278,8 +1278,8 @@ class ContainerBlockLeafProcessor:
         if (
             text_removed_by_container
             and text_removed_by_container.endswith("> ")
-            and parser_state.token_stack[current_stack_index - 1].is_block_quote
             and parser_state.token_document[-1].is_blank_line
+            and 0 < parser_state.find_last_block_quote_on_stack() < current_stack_index
         ):
             # A quote marker can move between lines. Measure list indentation from
             # the end of the quote prefix on the line where this item started.
