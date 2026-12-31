@@ -300,7 +300,6 @@ def test_list_blocks_236() -> None:
 
 
 @pytest.mark.gfm
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/830")
 def test_list_blocks_237x() -> None:
     """
     Test case 237:  The spaces after the list marker determine how much relative indentation is needed. Which column this indentation reaches will depend on how the list item is embedded in other constructions, as shown by this example:
@@ -313,7 +312,7 @@ def test_list_blocks_237x() -> None:
     expected_tokens = [
         "[block-quote(1,4):   :]",
         "[block-quote(1,6):   :   > > \n>>\n>> ]",
-        "[olist(1,8):.:1:11:]",
+        "[olist(1,8):.:1:11::\n    ]",
         "[para(1,12):]",
         "[text(1,12):one:]",
         "[end-para:::True]",
@@ -549,7 +548,6 @@ def test_list_blocks_237e() -> None:
 
 
 @pytest.mark.gfm
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/830")
 def test_list_blocks_237f() -> None:
     """
     Test case 237:  variation of 237 with blank lines before and after
@@ -565,7 +563,7 @@ def test_list_blocks_237f() -> None:
         "[BLANK(1,1):]",
         "[block-quote(2,4):   :]",
         "[block-quote(2,6):   :   > > \n>>\n>> ]",
-        "[olist(2,8):.:1:11:]",
+        "[olist(2,8):.:1:11::\n    ]",
         "[para(2,12):]",
         "[text(2,12):one:]",
         "[end-para:::True]",
@@ -573,10 +571,10 @@ def test_list_blocks_237f() -> None:
         "[para(4,8):]",
         "[text(4,8):two:]",
         "[end-para:::True]",
-        "[BLANK(5,1):]",
         "[end-olist:::True]",
         "[end-block-quote:::True]",
         "[end-block-quote:::True]",
+        "[BLANK(5,1):]",
     ]
     expected_gfm = """<blockquote>
 <blockquote>
@@ -594,7 +592,6 @@ def test_list_blocks_237f() -> None:
 
 
 @pytest.mark.gfm
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/830")
 def test_list_blocks_237g() -> None:
     """
     Test case 237:  variation of 237 where bq starts before
@@ -609,7 +606,7 @@ def test_list_blocks_237g() -> None:
         "[block-quote(1,2): : > ]",
         "[block-quote(1,6):: >   >\n   > > \n>>\n>> ]",
         "[BLANK(1,7):]",
-        "[olist(2,8):.:1:11:]",
+        "[olist(2,8):.:1:11::\n    ]",
         "[para(2,12):]",
         "[text(2,12):one:]",
         "[end-para:::True]",
@@ -675,7 +672,6 @@ def test_list_blocks_238x() -> None:
 
 
 @pytest.mark.gfm
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/831")
 def test_list_blocks_238a() -> None:
     """
     Test case 238a:  variation of 238 with  more spacing
@@ -688,7 +684,7 @@ def test_list_blocks_238a() -> None:
     expected_tokens = [
         "[block-quote(1,1)::]",
         "[block-quote(1,2)::>>\n>>\n  >  > ]",
-        "[ulist(1,3):-::4::\n]",
+        "[ulist(1,3):-::4::\n  ]",
         "[para(1,5):]",
         "[text(1,5):one:]",
         "[end-para:::True]",
@@ -712,9 +708,7 @@ def test_list_blocks_238a() -> None:
 </blockquote>"""
 
     # Act & Assert
-    act_and_assert(
-        source_markdown, expected_gfm, expected_tokens, disable_consistency_checks=True
-    )
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
 
 
 @pytest.mark.gfm
