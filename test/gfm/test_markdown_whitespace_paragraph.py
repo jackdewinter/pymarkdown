@@ -1352,6 +1352,87 @@ def test_whitespaces_paragraph_with_tabs_inside_and_emphasis() -> None:
 
 
 @pytest.mark.gfm
+def test_whitespaces_paragraph_with_tabs_inside_after_spaces_within_unordered_list() -> (
+    None
+):
+    """
+    Test case:  continuation line indented past the list item, with a tab in its text.
+    """
+
+    # Arrange
+    source_markdown = """- abc
+   d\tef"""
+    expected_tokens = [
+        "[ulist(1,1):-::2::  ]",
+        "[para(1,3):\n ]",
+        "[text(1,3):abc\nd\tef::\n]",
+        "[end-para:::True]",
+        "[end-ulist:::True]",
+    ]
+    expected_gfm = """<ul>
+<li>abc
+d\tef</li>
+</ul>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
+def test_whitespaces_paragraph_with_tabs_inside_after_spaces_within_ordered_list() -> (
+    None
+):
+    """
+    Test case:  continuation line indented past the list item, with a tab in its text.
+    """
+
+    # Arrange
+    source_markdown = """1. abc
+    d\tef"""
+    expected_tokens = [
+        "[olist(1,1):.:1:3::   ]",
+        "[para(1,4):\n ]",
+        "[text(1,4):abc\nd\tef::\n]",
+        "[end-para:::True]",
+        "[end-olist:::True]",
+    ]
+    expected_gfm = """<ol>
+<li>abc
+d\tef</li>
+</ol>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
+def test_whitespaces_paragraph_with_tabs_inside_after_spaces_within_block_quote() -> (
+    None
+):
+    """
+    Test case:  continuation line indented past the block quote, with a tab in its text.
+    """
+
+    # Arrange
+    source_markdown = """> abc
+>  d\tef"""
+    expected_tokens = [
+        "[block-quote(1,1)::> \n> ]",
+        "[para(1,3):\n ]",
+        "[text(1,3):abc\nd\tef::\n]",
+        "[end-para:::True]",
+        "[end-block-quote:::True]",
+    ]
+    expected_gfm = """<blockquote>
+<p>abc
+d\tef</p>
+</blockquote>"""
+
+    # Act & Assert
+    act_and_assert(source_markdown, expected_gfm, expected_tokens)
+
+
+@pytest.mark.gfm
 def test_whitespaces_paragraph_with_just_form_feeds_before() -> None:
     """
     Test case:  paragraph preceeded by form feeds.

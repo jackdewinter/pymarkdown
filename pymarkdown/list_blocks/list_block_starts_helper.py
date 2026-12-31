@@ -60,8 +60,10 @@ class ListBlockStartsHelper:
 
         if (
             TabHelper.is_length_less_than_or_equal_to(check_ws, 3 + parent_indent)
-            or skip_whitespace_check
-        ):
+            and not ListBlockStartsHelper.is_indented_past_list_content(
+                parser_state, start_index
+            )
+        ) or skip_whitespace_check:
             adj_extracted_whitespace = (
                 extracted_whitespace[parent_indent:]
                 if parent_indent
@@ -132,8 +134,10 @@ class ListBlockStartsHelper:
 
         if (
             TabHelper.is_length_less_than_or_equal_to(check_ws, 3 + parent_indent)
-            or skip_whitespace_check
-        ):
+            and not ListBlockStartsHelper.is_indented_past_list_content(
+                parser_state, start_index
+            )
+        ) or skip_whitespace_check:
             (
                 is_start,
                 index,
@@ -168,6 +172,33 @@ class ListBlockStartsHelper:
         return is_start, after_all_whitespace_index, index, number_of_digits
 
     # pylint: enable=too-many-arguments
+
+    @staticmethod
+    def is_indented_past_list_content(
+        parser_state: ParserState, start_index: int
+    ) -> bool:
+        """
+        Determine if a possible list marker at start_index is indented four or
+        more columns past the content of the list item that it would be nested
+        in.  If so, it cannot start a new list and is just indented content.
+        Lists within block quotes are left to the existing checks.
+        """
+        # Within a block quote, the list indents come from the line that started
+        # the list, and the block quote prefix can be a different width on this line.
+        if parser_state.find_last_block_quote_on_stack():
+            return False
+
+        for stack_token in parser_state.token_stack[::-1]:
+            if stack_token.is_list:
+                list_token = cast(ListStackToken, stack_token)
+                content_indent = (
+                    list_token.last_new_list_token.indent_level
+                    if list_token.last_new_list_token
+                    else list_token.indent_level
+                )
+                if start_index >= content_indent:
+                    return start_index - content_indent > 3
+        return False
 
     @staticmethod
     def __adjust_whitespace_for_nested_lists(

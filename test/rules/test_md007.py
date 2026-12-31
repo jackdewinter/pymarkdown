@@ -969,6 +969,38 @@ This is a test
 * Third
 """,
     ),
+    pluginRuleTest(
+        "issue_1759_good_marker_past_item_content",
+        source_file_contents="""# Title
+
+- parent
+      - not a sub-list
+""",
+        scan_expected_return_code=0,
+        fix_expected_output="",  # Nothing got fixed
+        fix_expected_return_code=0,  # Nothing got fixed
+        fix_expected_file_contents="""# Title
+
+- parent
+      - not a sub-list
+""",
+    ),
+    pluginRuleTest(
+        "issue_1759_bad_sub_list_within_item_content",
+        source_file_contents="""# Title
+
+- parent
+     - sub-list
+""",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:4:6: MD007: Unordered list indentation [Expected: 2, Actual=5] (ul-indent)
+""",
+        fix_expected_file_contents="""# Title
+
+- parent
+  - sub-list
+""",
+    ),
 ]
 
 

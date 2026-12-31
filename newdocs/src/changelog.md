@@ -20,6 +20,16 @@
 - [Issue 1757](https://github.com/jackdewinter/pymarkdown/issues/1757)
     - Fixes issue with Md007 not computing the start of a new list properly
       with subsequent lists under a block quote.
+- [Issue 1759](https://github.com/jackdewinter/pymarkdown/issues/1759)
+    - A list marker indented four or more columns past the content of its
+      parent list item is no longer parsed as the start of a sub-list. It is
+      now part of that item's content, so rule md007 no longer reports it or
+      moves it into a sub-list when fixing. Lists inside block quotes keep the
+      old check for now.
+    - Fixed a `BadTokenizationError` for a tab in the text of a paragraph line
+      that is indented past the content of its list item or block quote.
+    - Fixed some cases where tabs before indented code in a list item caused a
+      `BadTokenizationError`.
 - [Issue 1763](https://github.com/jackdewinter/pymarkdown/issues/1763)
     - Fixed issue where an assert was thrown if a list was immediately
       followed by a fenced code block.
