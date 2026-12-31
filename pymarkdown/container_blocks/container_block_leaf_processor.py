@@ -745,6 +745,19 @@ class ContainerBlockLeafProcessor:
         grab_bag: ContainerGrabBag,
     ) -> Tuple[str, str, Optional[str]]:
         removed_leading_space = None
+        quote_prefix = grab_bag.text_removed_by_container
+        if (
+            quote_prefix
+            and quote_prefix.endswith("> ")
+            and parser_state.token_document[-1].is_blank_line
+            and grab_bag.original_line.startswith(quote_prefix[:-1] + "\t")
+        ):
+            # The quote consumes one column of a shared tab but stores only
+            # the marker. Keep the tab on the list for Markdown reconstruction.
+            list_columns = TabHelper.calculate_length("\t", len(quote_prefix) - 1) - 1
+            if 0 < list_columns <= len(extracted_leaf_whitespace):
+                new_ex = "\t" + extracted_leaf_whitespace[list_columns:]
+                return new_ex, extracted_leaf_whitespace, None
         if not (
             "\t" not in grab_bag.original_line
             or grab_bag.text_removed_by_container != "> "
@@ -828,10 +841,11 @@ class ContainerBlockLeafProcessor:
             list_token = cast(
                 ListStartMarkdownToken, list_stack_token.matching_markdown_token
             )
-            if list_stack_token.last_new_list_token:
-                current_list_indent = list_stack_token.last_new_list_token.indent_level
-            else:
-                current_list_indent = list_token.indent_level
+            current_list_indent = (
+                ContainerBlockLeafProcessor.__calculate_current_indent_level_list(
+                    parser_state, last_list_index, grab_bag.text_removed_by_container
+                )
+            )
             calc_indent_level = (
                 current_list_indent - len(grab_bag.text_removed_by_container)
                 if grab_bag.text_removed_by_container
@@ -1263,15 +1277,31 @@ class ContainerBlockLeafProcessor:
 
     @staticmethod
     def __calculate_current_indent_level_list(
-        parser_state: ParserState, current_stack_index: int
+        parser_state: ParserState,
+        current_stack_index: int,
+        text_removed_by_container: Optional[str],
     ) -> int:
         stack_token = cast(
             ListStackToken, parser_state.token_stack[current_stack_index]
         )
+        item = stack_token.last_new_list_token or cast(
+            ListStartMarkdownToken, stack_token.matching_markdown_token
+        )
+        indent_level = item.indent_level
+        # Container parsing already expanded tabs in both the prefix and the
+        # item's whitespace. A bare marker leaves no indent for the list.
+        if (
+            text_removed_by_container
+            and text_removed_by_container.endswith("> ")
+            and parser_state.token_document[-1].is_blank_line
+            and 0 < parser_state.find_last_block_quote_on_stack() < current_stack_index
+        ):
+            # A quote marker can move between lines. Measure list indentation from
+            # the end of the quote prefix on the line where this item started.
+            opening_prefix = item.column_number - 1 - len(item.extracted_whitespace)
+            indent_level += len(text_removed_by_container) - opening_prefix
         if stack_token.last_new_list_token:
-            return stack_token.last_new_list_token.indent_level
-        list_token = cast(ListStartMarkdownToken, stack_token.matching_markdown_token)
-        indent_level = list_token.indent_level
+            return indent_level
         if (
             current_stack_index + 1 < len(parser_state.token_stack)
             and parser_state.token_stack[current_stack_index + 1].is_list
@@ -1627,7 +1657,7 @@ class ContainerBlockLeafProcessor:
             last_list_index = current_stack_index
             proposed_indent_level = (
                 ContainerBlockLeafProcessor.__calculate_current_indent_level_list(
-                    parser_state, current_stack_index
+                    parser_state, current_stack_index, text_removed_by_container
                 )
             )
         else:
