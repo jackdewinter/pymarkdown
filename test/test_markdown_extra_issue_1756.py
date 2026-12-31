@@ -742,12 +742,11 @@ two point one</p>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1780")
 def test_extra_issue_1756_parse_ixa() -> (
     None
 ):  # ol, bl, li, bq for first line of table, with bad second line of table
     """
-    TBD
+    Preserve list indentation when a possible table becomes a lazy continuation.
     """
 
     # Arrange
@@ -831,12 +830,11 @@ two point one</p>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1780")
 def test_extra_issue_1756_parse_iaa() -> (
     None
 ):  # ol, li, bq for first line of table, with bad second line of table
     """
-    TBD
+    Preserve list indentation when a possible table becomes a lazy continuation.
     """
 
     # Arrange
@@ -1954,12 +1952,11 @@ two point one</p>
     )
 
 
-@pytest.mark.skip("https://github.com/jackdewinter/pymarkdown/issues/1780")
 def test_extra_issue_1756_parse_olbb_b() -> (
     None
 ):  # ol, li, ol, bq with bad second line of table, both bq missing
     """
-    TBD
+    Preserve list indentation when a possible table becomes a lazy continuation.
     """
 
     # Arrange

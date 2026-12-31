@@ -2270,6 +2270,7 @@ class TransformContainers:
                 container_line, previous_token, container_line_index, new_list_item_map
             )
 
+        inner_token_index = container_token_indices[nested_list_start_index]
         if previous_token.is_block_quote_start:
             previous_block_token = cast(BlockQuoteMarkdownToken, previous_token)
             leading_spaces = previous_block_token.bleading_spaces or ""
@@ -2277,11 +2278,14 @@ class TransformContainers:
             if previous_token.is_new_list_item:
                 previous_token = token_stack[nested_list_start_index - 1]
                 assert previous_token.is_list_start
+                # The outermost list stores indentation for the entire
+                # container. A new item's counter starts over at zero.
+                if nested_list_start_index == 1:
+                    inner_token_index = container_line_index
             previous_list_token = cast(ListStartMarkdownToken, previous_token)
             leading_spaces = previous_list_token.leading_spaces or ""
 
         split_leading_spaces = leading_spaces.split(ParserHelper.newline_character)
-        inner_token_index = container_token_indices[nested_list_start_index]
         assert inner_token_index < len(split_leading_spaces)
         POGGER.debug(
             f"inner_index->{str(container_token_indices[nested_list_start_index])}"
