@@ -66,6 +66,7 @@ class RuleMd031(RulePlugin):
         """
         super().__init__()
         self.__trigger_in_list_items: bool = True
+        self.__fence_starts_new_list_item = False
         self.__end_fenced_code_block_token: Optional[EndMarkdownToken] = None
         self.__last_non_end_token: Optional[MarkdownToken] = None
         self.__last_token: Optional[MarkdownToken] = None
@@ -131,6 +132,7 @@ class RuleMd031(RulePlugin):
         Event that the a new file to be scanned is starting.
         """
         self.__last_non_end_token = None
+        self.__fence_starts_new_list_item = False
         self.__last_token = None
         self.__end_fenced_code_block_token = None
         self.__container_adjustments = []
@@ -807,6 +809,10 @@ class RuleMd031(RulePlugin):
         ):
             index += 1
         index -= adjust
+        if token.is_new_list_item and self.__fence_starts_new_list_item:
+            # The next marker has not nudged the list tracker yet. The blank
+            # belongs before the marker, not on its first continuation line.
+            index -= 1
         if index < 0:
             index = 0
             self.__leading_space_index_tracker.nudge_list_container(
@@ -1043,7 +1049,21 @@ class RuleMd031(RulePlugin):
             new_token,
         ]
 
-        self.__replace_tokens_request(context, token, token, replacement_tokens)
+        if (
+            token.is_fenced_code_block
+            and self.__last_token
+            and self.__fence_starts_new_list_item
+        ):
+            # The fence shares the marker's source line. Insert the blank
+            # before both tokens so the code block stays inside the item.
+            new_item = copy.copy(self.__last_token)
+            new_item.adjust_line_number(context, self.__fix_count)
+            replacement_tokens.insert(1, new_item)
+            self.__replace_tokens_request(
+                context, self.__last_token, token, replacement_tokens
+            )
+        else:
+            self.__replace_tokens_request(context, token, token, replacement_tokens)
 
     def __replace_tokens_request(
         self,
@@ -1216,6 +1236,11 @@ class RuleMd031(RulePlugin):
         special_case_2: bool,
     ) -> None:
 
+        self.__fence_starts_new_list_item = (
+            self.__last_token is not None
+            and self.__last_token.is_new_list_item
+            and self.__last_token.line_number == token.line_number
+        )
         can_trigger = (
             self.__trigger_in_list_items
             if self.__leading_space_index_tracker.in_at_least_one_container()
@@ -1230,6 +1255,14 @@ class RuleMd031(RulePlugin):
             and can_trigger
         ):
             if context.in_fix_mode and not context.is_during_line_pass:
+                # An explicit closing fence already requested this blank. An
+                # implicit one must not gain a blank line in its code content.
+                if (
+                    self.__fence_starts_new_list_item
+                    and self.__second_last_token
+                    and self.__second_last_token.is_fenced_code_block_end
+                ):
+                    return
                 self.__fix_spacing(context, token, True, special_case, special_case_2)
             else:
                 self.report_next_token_error(context, token)
@@ -1507,6 +1540,7 @@ class RuleMd031(RulePlugin):
             not token.is_end_token
             and not token.is_block_quote_start
             and not token.is_list_start
+            and not token.is_new_list_item
         ):
             self.__last_non_end_token = token
 

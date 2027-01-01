@@ -9928,6 +9928,89 @@ echo two
 ]
 
 
+_same_line_list_items = pytest.mark.parametrize(
+    ("previous", "marker", "continuation", "blank_prefix"),
+    [
+        ("- First", "- ", "  ", ""),
+        ("1. First", "2. ", "   ", ""),
+        ("- Outer\n  - First", "  - ", "    ", ""),
+        ("> - First", "> - ", ">   ", ">"),
+    ],
+    ids=["unordered", "ordered", "nested", "quoted"],
+)
+
+
+@pytest.mark.rules
+@_same_line_list_items
+def test_md031_same_line_list_fence_with_blank(
+    previous: str, marker: str, continuation: str, blank_prefix: str
+) -> None:
+    """No diagnostic or edit is needed when a blank already precedes the item."""
+    source = (
+        f"# Title\n\n{previous}\n{blank_prefix}\n"
+        f"{marker}~~~text\n{continuation}code\n{continuation}~~~\n"
+    )
+    rule = pluginRuleTest(
+        "same_line_list_fence_with_blank",
+        source_file_contents=source,
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents=source,
+    )
+    execute_scan_test(rule, "md031")
+    execute_fix_test(rule)
+
+
+@pytest.mark.rules
+@_same_line_list_items
+def test_md031_same_line_list_fence_without_blank(
+    previous: str, marker: str, continuation: str, blank_prefix: str
+) -> None:
+    """Report the opening fence and insert a blank before the entire list item."""
+    prefix = f"# Title\n\n{previous}\n"
+    fenced_item = f"{marker}~~~text\n{continuation}code\n{continuation}~~~\n"
+    line_number = prefix.count("\n") + 1
+    rule = pluginRuleTest(
+        "same_line_list_fence_without_blank",
+        source_file_contents=prefix + fenced_item,
+        scan_expected_return_code=1,
+        scan_expected_output=(
+            f"{{temp_source_path}}:{line_number}:{len(marker) + 1}: MD031: "
+            "Fenced code blocks should be surrounded by blank lines (blanks-around-fences)\n"
+        ),
+        fix_expected_file_contents=prefix + f"{blank_prefix}\n" + fenced_item,
+    )
+    execute_scan_test(rule, "md031")
+    execute_fix_test(rule)
+
+
+@pytest.mark.rules
+def test_md031_adjacent_list_item_fences_explicitly_closed() -> None:
+    """Insert exactly one blank after the first item's closing fence."""
+    first = "# Title\n\n- ~~~text\n  one\n  ~~~\n"
+    second = "- ~~~text\n  two\n  ~~~\n"
+    rule = pluginRuleTest(
+        "adjacent_list_item_fences_explicitly_closed",
+        source_file_contents=first + second,
+        fix_expected_file_contents=first + "\n" + second,
+    )
+    execute_fix_test(rule)
+
+
+@pytest.mark.rules
+def test_md031_adjacent_list_item_fences_implicitly_closed() -> None:
+    """Do not insert a blank into the first item's unclosed code block."""
+    source = "# Title\n\n- ~~~text\n  one\n- ~~~text\n  two\n  ~~~\n"
+    rule = pluginRuleTest(
+        "adjacent_list_item_fences_implicitly_closed",
+        source_file_contents=source,
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents=source,
+    )
+    execute_fix_test(rule)
+
+
 @pytest.mark.parametrize(
     "test", calculate_scan_tests(scanTests), ids=id_test_plug_rule_fn
 )
