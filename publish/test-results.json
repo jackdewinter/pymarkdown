@@ -1180,7 +1180,7 @@
         },
         {
             "name": "test.rules.test_md007",
-            "totalTests": 95,
+            "totalTests": 125,
             "failedTests": 0,
             "errorTests": 0,
             "skippedTests": 0,
