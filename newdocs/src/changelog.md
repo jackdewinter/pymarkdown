@@ -39,10 +39,6 @@
 - [Issue 1767](https://github.com/jackdewinter/pymarkdown/issues/1767)
     - Fixed issue with dropping replacement markers at the start of
       a fixed line of a SetExt heading.
-- [Issue 1794](https://github.com/jackdewinter/pymarkdown/issues/1794)
-    - MD031 now recognizes a blank line before a list item that starts with a
-      fenced code block. When a blank is missing, the fix inserts it before
-      the item rather than separating the fence from its list marker.
 - [Issue 1768](https://github.com/jackdewinter/pymarkdown/issues/1768)
     - Fixing Md046 caused problems with indented code blocks and
       fenced code blocks.
@@ -51,6 +47,10 @@
       list or an indented continuation with the Markdown Tables extension enabled.
 - [Issue 1786](https://github.com/jackdewinter/pymarkdown/pull/1786)
     - Fixed by removing assert and replacing it by an If.
+- [Issue 1794](https://github.com/jackdewinter/pymarkdown/issues/1794)
+    - MD031 now recognizes a blank line before a list item that starts with a
+      fenced code block. When a blank is missing, the fix inserts it before
+      the item rather than separating the fence from its list marker.
 - [Issue 1796](https://github.com/jackdewinter/pymarkdown/pull/1796)
     - Fixing fragment matching when using an HTML id field.
 - [Issue 1797](https://github.com/jackdewinter/pymarkdown/pull/1797)
