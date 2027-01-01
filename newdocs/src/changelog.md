@@ -47,8 +47,10 @@
       list or an indented continuation with the Markdown Tables extension enabled.
 - [Issue 1786](https://github.com/jackdewinter/pymarkdown/pull/1786)
     - Fixed by removing assert and replacing it by an If.
-- [Issue 1797](https://github.com/jackdewinter/pymarkdown/pull/1797)
+- [Issue 1796](https://github.com/jackdewinter/pymarkdown/pull/1796)
     - Fixing fragment matching when using an HTML id field.
+- [Issue 1797](https://github.com/jackdewinter/pymarkdown/pull/1797)
+    - Fixing Md007 fixer to properly handle nested list items.
 - [Issue 1812](https://github.com/jackdewinter/pymarkdown/issues/1812)
     - Fixed issue where a hard break in SetExt headings caused Md027
       to improperly fix the Markdown.

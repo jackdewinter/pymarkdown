@@ -326,33 +326,54 @@ class RuleMd007(RulePlugin):
         # print(f"adjusted_column_number={adjusted_column_number}, calculated_column_number=" + \
         #   f"{calculated_column_number},block_quote_base={block_quote_base}")
         if adjusted_column_number > calculated_column_number:
-            if context.in_fix_mode:
-                if block_quote_base and token.is_list_start:
-                    # In a quote, the parser can store an under-indented parent
-                    # paragraph as a continuation instead of closing the list.
-                    quoted = cast(ListStartMarkdownToken, token)
-                    if quoted.leading_spaces and any(
-                        calculated_column_number + 2
-                        <= len(spaces)
-                        < quoted.indent_level - block_quote_base
-                        for spaces in quoted.leading_spaces.split(
-                            ParserHelper.newline_character
-                        )
-                    ):
-                        self.__unsafe_indent = True
-                self.__pending_fixes[token] = (
-                    adjusted_column_number - calculated_column_number
-                )
-            else:
-                # print(f"container_base_column={container_base_column}")
-                if block_quote_base:
-                    container_base_column -= block_quote_base
-                elif container_base_column:
-                    container_base_column += 1
-                extra_error_information = (
-                    f"Expected: {calculated_column_number + container_base_column}, "
-                    + f"Actual={adjusted_column_number + container_base_column}"
-                )
-                self.report_next_token_error(
-                    context, token, extra_error_information=extra_error_information
-                )
+            self.__check_2(
+                context,
+                token,
+                block_quote_base,
+                adjusted_column_number,
+                calculated_column_number,
+                container_base_column,
+            )
+
+    # pylint: disable=too-many-arguments
+    def __check_2(
+        self,
+        context: PluginScanContext,
+        token: MarkdownToken,
+        block_quote_base: int,
+        adjusted_column_number: int,
+        calculated_column_number: int,
+        container_base_column: int,
+    ) -> None:
+        if context.in_fix_mode:
+            if block_quote_base and token.is_list_start:
+                # In a quote, the parser can store an under-indented parent
+                # paragraph as a continuation instead of closing the list.
+                quoted = cast(ListStartMarkdownToken, token)
+                if quoted.leading_spaces and any(
+                    calculated_column_number + 2
+                    <= len(spaces)
+                    < quoted.indent_level - block_quote_base
+                    for spaces in quoted.leading_spaces.split(
+                        ParserHelper.newline_character
+                    )
+                ):
+                    self.__unsafe_indent = True
+            self.__pending_fixes[token] = (
+                adjusted_column_number - calculated_column_number
+            )
+        else:
+            # print(f"container_base_column={container_base_column}")
+            if block_quote_base:
+                container_base_column -= block_quote_base
+            elif container_base_column:
+                container_base_column += 1
+            extra_error_information = (
+                f"Expected: {calculated_column_number + container_base_column}, "
+                + f"Actual={adjusted_column_number + container_base_column}"
+            )
+            self.report_next_token_error(
+                context, token, extra_error_information=extra_error_information
+            )
+
+    # pylint: enable=too-many-arguments
