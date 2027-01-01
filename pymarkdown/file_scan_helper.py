@@ -38,7 +38,7 @@ from pymarkdown.plugin_manager.plugin_manager import PluginManager
 from pymarkdown.plugin_manager.plugin_scan_context import PluginScanContext
 from pymarkdown.plugin_manager.replace_tokens_record import ReplaceTokensRecord
 from pymarkdown.return_code_helper import ApplicationResult, ReturnCodeHelper
-from pymarkdown.tokens.markdown_token import MarkdownToken
+from pymarkdown.tokens.markdown_token import EndMarkdownToken, MarkdownToken
 from pymarkdown.tokens.text_markdown_token import TextMarkdownToken
 from pymarkdown.transform_markdown.transform_to_markdown import TransformToMarkdown
 
@@ -894,9 +894,11 @@ class FileScanHelper:
             and actual_tokens[actual_start_index].is_end_token
         ):
             actual_start_index += 1
+        last_line_number = self.__find_last_replaced_line_number(
+            next_replacement, actual_tokens, end_index
+        )
         line_number_delta_1 = (
-            next_replacement.end_token.line_number
-            - actual_tokens[actual_start_index].line_number
+            last_line_number - actual_tokens[actual_start_index].line_number
         ) + 1
         line_number_delta_2 = (
             next_replacement.replacement_tokens[-1].line_number
@@ -915,39 +917,50 @@ class FileScanHelper:
         self.__handle_x(
             new_tokens,
             next_replacement,
-            actual_tokens,
-            end_index,
+            last_line_number,
             line_number_delta,
         )
 
         actual_tokens.clear()
         actual_tokens.extend(new_tokens)
 
+    @staticmethod
+    def __find_last_replaced_line_number(
+        next_replacement: ReplaceTokensRecord,
+        actual_tokens: List[MarkdownToken],
+        end_index: int,
+    ) -> int:
+        """
+        The end token of a code block does not have a line number of its own, so
+        work it out from the text and, for a fenced block, from the closing fence.
+        """
+        end_token = next_replacement.end_token
+        if not (
+            end_token.is_indented_code_block_end or end_token.is_fenced_code_block_end
+        ):
+            return end_token.line_number
+        last_token = actual_tokens[end_index - 1]
+        last_line_number = last_token.line_number
+        if last_token.is_text:
+            last_line_number += ParserHelper.count_newlines_in_text(
+                cast(TextMarkdownToken, last_token).token_text
+            )
+        if (
+            end_token.is_fenced_code_block_end
+            and not cast(EndMarkdownToken, end_token).was_forced
+        ):
+            last_line_number += 1
+        return last_line_number
+
     def __handle_x(
         self,
         new_tokens: List[MarkdownToken],
         next_replacement: ReplaceTokensRecord,
-        actual_tokens: List[MarkdownToken],
-        end_index: int,
+        last_line_number: int,
         line_number_delta: int,
     ) -> None:
         if new_tokens[-1].is_pragma:
             pragma_token = cast(PragmaToken, new_tokens[-1])
-
-            nr_rn_ln = next_replacement.end_token.line_number
-            if next_replacement.end_token.is_end_token:
-                new_end_index = end_index - 1
-                assert not actual_tokens[new_end_index].is_end_token
-                # while new_end_index >= start_index and actual_tokens[new_end_index].is_end_token:
-                #     new_end_index -= 1
-
-                # If more get added, will need to make this more robust.  This is for Md046.
-                assert actual_tokens[new_end_index].is_text
-                last_text_token = cast(TextMarkdownToken, actual_tokens[new_end_index])
-                nr_rn_ln = (
-                    last_text_token.line_number
-                    + ParserHelper.count_newlines_in_text(last_text_token.token_text)
-                )
 
             pragma_line_numbers_to_remove: List[int] = []
             for pragma_line_number in sorted(pragma_token.pragma_lines.keys())[::-1]:
@@ -956,7 +969,7 @@ class FileScanHelper:
                 # do not touch it as it was not affected.
                 # If the pragma's line_number is after the last replaced token end, then
                 # it is clearly after the block, and adjust it back by the required amount.
-                if pragma_line_number > nr_rn_ln:
+                if pragma_line_number > last_line_number:
                     pragma_token.adjust_pragma_line_number(
                         pragma_line_number, pragma_line_number + line_number_delta
                     )

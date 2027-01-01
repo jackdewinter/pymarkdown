@@ -383,6 +383,208 @@ ghi
 """,
     ),
     pluginRuleTest(
+        "bad_indented_in_list_before_pragma_with_consistent",
+        source_file_contents="""```text
+fenced
+```
+
+1. Item:
+
+       code
+
+1. Next.
+
+<!-- pyml disable-next-line no-emphasis-as-heading-->
+**text**
+
+text
+
+text
+
+-     code
+
+-     code
+""",
+        disable_rules="md031,md041",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:7:8: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:18:7: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:20:7: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+""",
+        fix_expected_file_contents="""```text
+fenced
+```
+
+1. Item:
+
+   ```
+   code
+   ```
+
+1. Next.
+
+<!-- pyml disable-next-line no-emphasis-as-heading-->
+**text**
+
+text
+
+text
+
+- ```
+  code
+  ```
+
+- ```
+  code
+  ```
+""",
+    ),
+    pluginRuleTest(
+        "bad_indented_in_containers_with_consistent",
+        source_file_contents="""```text
+fenced
+```
+
+- Item:
+
+      code
+
+        more
+
+  - Inner:
+
+        code
+
+  text
+
+      code
+
+- > Quote:
+  >
+  >     code
+
+-     code
+
+text
+
+> Quote:
+>
+>     code
+>
+> - Item:
+>
+>   <!-- pyml disable-next-line no-emphasis-as-heading-->
+>   text
+>
+>       code
+>
+> text
+""",
+        disable_rules="md031,md041",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:7:7: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:13:9: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:17:7: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:21:9: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:23:7: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:29:7: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:36:9: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+""",
+        fix_expected_file_contents="""```text
+fenced
+```
+
+- Item:
+
+  ```
+  code
+
+    more
+  ```
+
+  - Inner:
+
+    ```
+    code
+    ```
+
+  text
+
+  ```
+  code
+  ```
+
+- > Quote:
+  >
+  > ```
+  > code
+  > ```
+  
+-     code
+  
+text
+
+> Quote:
+>
+> ```
+> code
+> ```
+>
+> - Item:
+>
+>   <!-- pyml disable-next-line no-emphasis-as-heading-->
+>   text
+>
+>   ```
+>   code
+>   ```
+>
+> text
+""",
+    ),
+    pluginRuleTest(
+        "bad_indented_left_alone_with_consistent",
+        source_file_contents="""```text
+fenced
+```
+
+- Item
+
+- -     code
+
+> text
+>
+> > ---
+>     code
+>     code
+
+text
+""",
+        disable_rules="md031,md041",
+        scan_expected_return_code=1,
+        scan_expected_output="""{temp_source_path}:7:9: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+{temp_source_path}:12:7: MD046: Code block style [Expected: fenced; Actual: indented] (code-block-style)
+""",
+        fix_expected_output="",
+        fix_expected_return_code=0,
+        fix_expected_file_contents="""```text
+fenced
+```
+
+- Item
+
+- -     code
+
+> text
+>
+> > ---
+>     code
+>     code
+
+text
+""",
+    ),
+    pluginRuleTest(
         "mix_md046_md048",
         source_file_contents="""```Markdown
 # fred
