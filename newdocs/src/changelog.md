@@ -51,6 +51,8 @@
     - MD031 now recognizes a blank line before a list item that starts with a
       fenced code block. When a blank is missing, the fix inserts it before
       the item rather than separating the fence from its list marker.
+      It also preserves the closing fence when a following list item needs a
+      blank line.
 - [Issue 1796](https://github.com/jackdewinter/pymarkdown/pull/1796)
     - Fixing fragment matching when using an HTML id field.
 - [Issue 1797](https://github.com/jackdewinter/pymarkdown/pull/1797)

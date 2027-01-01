@@ -10011,6 +10011,62 @@ def test_md031_adjacent_list_item_fences_implicitly_closed() -> None:
     execute_fix_test(rule)
 
 
+@pytest.mark.rules
+@pytest.mark.parametrize(
+    ("previous", "fenced_item", "following", "blank_prefix"),
+    [
+        ("- First", "- ~~~text\n  one\n  ~~~\n", "- Last", ""),
+        ("1. First", "2. ~~~text\n   one\n   ~~~\n", "3. Last", ""),
+        ("- Outer\n  - First", "  - ~~~text\n    one\n    ~~~\n", "  - Last", ""),
+        ("> - First", "> - ~~~text\n>   one\n>   ~~~\n", "> - Last", ">"),
+    ],
+    ids=["unordered", "ordered", "nested", "quoted"],
+)
+@pytest.mark.parametrize("blank_before", [True, False], ids=["blank", "no-blank"])
+def test_md031_same_line_list_fence_followed_by_sibling(
+    previous: str,
+    fenced_item: str,
+    following: str,
+    blank_prefix: str,
+    blank_before: bool,
+) -> None:
+    """Keep the closing fence indented when a subsequent item needs a blank."""
+    prefix = f"# Title\n\n{previous}\n"
+    blank = f"{blank_prefix}\n"
+    starting_prefix = prefix + (blank if blank_before else "")
+    expected = prefix + blank + fenced_item + blank + following + "\n"
+    opening_line = starting_prefix.count("\n") + 1
+    column = fenced_item.index("~~~") + 1
+    diagnostic = (
+        "MD031: Fenced code blocks should be surrounded by blank lines "
+        "(blanks-around-fences)\n"
+    )
+    scan_output = f"{{temp_source_path}}:{opening_line + 2}:{column}: {diagnostic}"
+    if not blank_before:
+        scan_output = (
+            f"{{temp_source_path}}:{opening_line}:{column}: {diagnostic}" + scan_output
+        )
+    rule = pluginRuleTest(
+        "same_line_list_fence_followed_by_sibling",
+        source_file_contents=starting_prefix + fenced_item + following + "\n",
+        scan_expected_return_code=1,
+        scan_expected_output=scan_output,
+        fix_expected_file_contents=expected,
+    )
+    execute_scan_test(rule, "md031")
+    execute_fix_test(rule)
+
+    fixed_rule = pluginRuleTest(
+        "same_line_list_fence_followed_by_sibling_fixed",
+        source_file_contents=expected,
+        fix_expected_return_code=0,
+        fix_expected_output="",
+        fix_expected_file_contents=expected,
+    )
+    execute_scan_test(fixed_rule, "md031")
+    execute_fix_test(fixed_rule)
+
+
 @pytest.mark.parametrize(
     "test", calculate_scan_tests(scanTests), ids=id_test_plug_rule_fn
 )
