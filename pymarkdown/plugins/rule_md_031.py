@@ -17,6 +17,7 @@ from pymarkdown.plugin_manager.plugin_details import (
 from pymarkdown.plugin_manager.plugin_scan_context import PluginScanContext
 from pymarkdown.plugin_manager.rule_plugin import RulePlugin
 from pymarkdown.plugins.utils.leading_space_index_tracker import (
+    ClosedContainerAdjustments,
     LeadingSpaceIndexTracker,
 )
 from pymarkdown.tokens.blank_line_markdown_token import BlankLineMarkdownToken
@@ -787,6 +788,22 @@ class RuleMd031(RulePlugin):
         if not continue_processing:
             last_closed_container_info.adjustment += adj2
 
+        index = self.__fix_spacing_list_not_remove_list_calculate_index(
+            adjust, initial_index, token, last_closed_container_info
+        )
+
+        if not self.__submitted_fix:
+            self.__container_adjustments[initial_index].append(
+                PendingContainerAdjustment(index, "")
+            )
+
+    def __fix_spacing_list_not_remove_list_calculate_index(
+        self,
+        adjust: int,
+        initial_index: int,
+        token: MarkdownToken,
+        last_closed_container_info: ClosedContainerAdjustments,
+    ) -> int:
         container_item = self.__leading_space_index_tracker.get_container_stack_item(
             initial_index
         )
@@ -809,20 +826,18 @@ class RuleMd031(RulePlugin):
         ):
             index += 1
         index -= adjust
-        if token.is_new_list_item and self.__fence_starts_new_list_item:
-            # The next marker has not nudged the list tracker yet. The blank
-            # belongs before the marker, not on its first continuation line.
-            index -= 1
+        assert not (token.is_new_list_item and self.__fence_starts_new_list_item)
+        # if token.is_new_list_item and self.__fence_starts_new_list_item:
+        # The next marker has not nudged the list tracker yet. The blank
+        # belongs before the marker, not on its first continuation line.
+        # index -= 1
+        # end if token.is_new_list_item and self.__fence_starts_new_list_item:
         if index < 0:
             index = 0
             self.__leading_space_index_tracker.nudge_list_container(
                 token, nudge_positive=False
             )
-
-        if not self.__submitted_fix:
-            self.__container_adjustments[initial_index].append(
-                PendingContainerAdjustment(index, "")
-            )
+        return index
 
     def __fix_spacing_list_prefix(
         self,
