@@ -826,12 +826,6 @@ class RuleMd031(RulePlugin):
         ):
             index += 1
         index -= adjust
-        assert not (token.is_new_list_item and self.__fence_starts_new_list_item)
-        # if token.is_new_list_item and self.__fence_starts_new_list_item:
-        # The next marker has not nudged the list tracker yet. The blank
-        # belongs before the marker, not on its first continuation line.
-        # index -= 1
-        # end if token.is_new_list_item and self.__fence_starts_new_list_item:
         if index < 0:
             index = 0
             self.__leading_space_index_tracker.nudge_list_container(
