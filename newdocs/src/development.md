@@ -9,7 +9,7 @@ to PyMarkdown.
 As we want to make sure you have the option to understand the architecture of PyMarkdown,
 we have plans to include a detailed document with that architecture. To make sure it has
 the level of detail we believe is necessary, we are hoping to have that done by end of
-Q3 2026. That document will lead into developing extensions to PyMarkdown and why it is
+Q1 2027. That document will lead into developing extensions to PyMarkdown and why it is
 difficult.
 
 ## Developing Markdown Extensions

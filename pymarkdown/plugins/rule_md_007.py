@@ -3,7 +3,7 @@ Module to implement a plugin that ensures that nested Unordered List Items
 start at predictable positions.
 """
 
-from typing import List, Tuple, cast
+from typing import Dict, List, Tuple, cast
 
 from pymarkdown.general.parser_helper import ParserHelper
 from pymarkdown.plugin_manager.plugin_details import (
@@ -15,6 +15,7 @@ from pymarkdown.plugin_manager.plugin_scan_context import PluginScanContext
 from pymarkdown.plugin_manager.rule_plugin import RulePlugin
 from pymarkdown.plugins.utils.container_token_manager import ContainerTokenManager
 from pymarkdown.tokens.block_quote_markdown_token import BlockQuoteMarkdownToken
+from pymarkdown.tokens.leaf_markdown_token import LeafMarkdownToken
 from pymarkdown.tokens.list_start_markdown_token import ListStartMarkdownToken
 from pymarkdown.tokens.markdown_token import MarkdownToken
 
@@ -35,6 +36,9 @@ class RuleMd007(RulePlugin):
         self.__indent_basis = 0
         self.__start_indented = False
         self.__container_manager = ContainerTokenManager()
+        self.__pending_fixes: Dict[MarkdownToken, int] = {}
+        self.__closed_list_indent = 0
+        self.__unsafe_indent = False
 
     def get_details(self) -> PluginDetailsV2:
         """
@@ -89,6 +93,9 @@ class RuleMd007(RulePlugin):
         Event that the a new file to be scanned is starting.
         """
         self.__container_manager.clear()
+        self.__pending_fixes.clear()
+        self.__closed_list_indent = 0
+        self.__unsafe_indent = False
 
     def next_token(self, context: PluginScanContext, token: MarkdownToken) -> None:
         """
@@ -96,6 +103,8 @@ class RuleMd007(RulePlugin):
         """
         # print(f">>>{token}".replace(ParserHelper.newline_character, "\\n"))
         self.__container_manager.premanage_container_tokens(token)
+        if context.in_fix_mode:
+            self.__check_list_boundary(context, token)
 
         if token.is_unordered_list_start or (
             token.is_new_list_item
@@ -108,6 +117,49 @@ class RuleMd007(RulePlugin):
         self.__container_manager.manage_container_tokens(
             token, use_new=True, use_new_two=True
         )
+
+    def __check_list_boundary(
+        self, context: PluginScanContext, token: MarkdownToken
+    ) -> None:
+        if not self.__pending_fixes:
+            return
+
+        stack = self.__container_manager.container_token_stack
+        if token.is_list_end:
+            closed = cast(ListStartMarkdownToken, stack[-1])
+            last = closed.last_new_list_token or closed
+            if last in self.__pending_fixes:
+                # Keep the smallest continuation indent across consecutive ends.
+                indent = last.column_number + 1 - self.__pending_fixes[last]
+                self.__closed_list_indent = min(
+                    self.__closed_list_indent or indent, indent
+                )
+            return
+
+        # Wait for the first token after the list, even at the top level.
+        if self.__closed_list_indent:
+            overlaps = self.__would_capture_block(token)
+            self.__closed_list_indent = 0
+            if overlaps:
+                self.__unsafe_indent = True
+                # Keep adjacent lists together when one could contain the other.
+                if token.is_unordered_list_start:
+                    return
+        if not any(parent.is_list_start for parent in stack):
+            if not self.__unsafe_indent:
+                for item, delta in self.__pending_fixes.items():
+                    self.__check_apply_fix(context, item, delta)
+            self.__pending_fixes.clear()
+            self.__unsafe_indent = False
+
+    def __would_capture_block(self, token: MarkdownToken) -> bool:
+        overlaps = token.column_number > self.__closed_list_indent
+        if token.is_leaf:
+            leading = cast(LeafMarkdownToken, token).extracted_whitespace
+            return bool(
+                leading and (overlaps or token.is_html_block or token.is_setext_heading)
+            )
+        return overlaps and (token.is_block_quote_start or token.is_any_list_token)
 
     def __calculate_base_column_ordered_list(
         self, stack_index: int, ignore_list_starts: bool, container_base_column: int
@@ -193,8 +245,7 @@ class RuleMd007(RulePlugin):
         self,
         context: PluginScanContext,
         token: MarkdownToken,
-        adjusted_column_number: int,
-        calculated_column_number: int,
+        column_delta: int,
     ) -> None:
 
         if context.check_for_pragma_suppression(
@@ -206,7 +257,6 @@ class RuleMd007(RulePlugin):
 
         # column_delta is the space before the list start and follow_space_delta
         # is the space following the list start, before the list text commences.
-        column_delta = adjusted_column_number - calculated_column_number
         follow_space_delta = (list_token.indent_level - list_token.column_number) - 1
 
         assert len(list_token.extracted_whitespace) >= column_delta
@@ -277,8 +327,21 @@ class RuleMd007(RulePlugin):
         #   f"{calculated_column_number},block_quote_base={block_quote_base}")
         if adjusted_column_number > calculated_column_number:
             if context.in_fix_mode:
-                self.__check_apply_fix(
-                    context, token, adjusted_column_number, calculated_column_number
+                if block_quote_base and token.is_list_start:
+                    # In a quote, the parser can store an under-indented parent
+                    # paragraph as a continuation instead of closing the list.
+                    quoted = cast(ListStartMarkdownToken, token)
+                    if quoted.leading_spaces and any(
+                        calculated_column_number + 2
+                        <= len(spaces)
+                        < quoted.indent_level - block_quote_base
+                        for spaces in quoted.leading_spaces.split(
+                            ParserHelper.newline_character
+                        )
+                    ):
+                        self.__unsafe_indent = True
+                self.__pending_fixes[token] = (
+                    adjusted_column_number - calculated_column_number
                 )
             else:
                 # print(f"container_base_column={container_base_column}")

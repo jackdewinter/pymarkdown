@@ -207,8 +207,7 @@
             "too-many-arguments": 2
         },
         "pymarkdown/leaf_blocks/leaf_block_processor_paragraph.py": {
-            "too-many-arguments": 1,
-            "too-many-locals": 1
+            "too-many-arguments": 1
         },
         "pymarkdown/leaf_blocks/setext_leaf_block_processor.py": {
             "too-few-public-methods": 1,
@@ -367,7 +366,7 @@
         "pymarkdown/plugins/rule_md_026.py": {},
         "pymarkdown/plugins/rule_md_027.py": {
             "too-many-instance-attributes": 1,
-            "too-many-arguments": 2
+            "too-many-arguments": 1
         },
         "pymarkdown/plugins/rule_md_028.py": {},
         "pymarkdown/plugins/rule_md_029.py": {
@@ -594,9 +593,9 @@
     "disables-by-name": {
         "too-many-instance-attributes": 35,
         "too-many-public-methods": 5,
-        "too-many-arguments": 273,
+        "too-many-arguments": 272,
         "too-few-public-methods": 57,
-        "too-many-locals": 58,
+        "too-many-locals": 57,
         "chained-comparison": 7,
         "too-many-boolean-expressions": 10,
         "protected-access": 32,

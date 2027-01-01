@@ -575,7 +575,7 @@ class TokenizedMarkdown:
             caller_can_handle_requeue,
             was_forced,
         )
-        while not parser_state.token_stack[-1].is_document:
+        while len(parser_state.token_stack) > 1:
             was_close_forced = was_forced
 
             (

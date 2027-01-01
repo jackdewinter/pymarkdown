@@ -10,7 +10,9 @@
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Added
 
-- None
+- [Issue 1809](https://github.com/jackdewinter/pymarkdown/issues/1809)
+    - Added script to pre-commit to enforce all bash scripts to be
+      marked as executable under Git
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Fixed
@@ -18,9 +20,22 @@
 - [Issue 1757](https://github.com/jackdewinter/pymarkdown/issues/1757)
     - Fixes issue with Md007 not computing the start of a new list properly
       with subsequent lists under a block quote.
+- [Issue 1759](https://github.com/jackdewinter/pymarkdown/issues/1759)
+    - A list marker indented four or more columns past the content of its
+      parent list item is no longer parsed as the start of a sub-list. It is
+      now part of that item's content, so rule md007 no longer reports it or
+      moves it into a sub-list when fixing. Lists inside block quotes keep the
+      old check for now.
+    - Fixed a `BadTokenizationError` for a tab in the text of a paragraph line
+      that is indented past the content of its list item or block quote.
+    - Fixed some cases where tabs before indented code in a list item caused a
+      `BadTokenizationError`.
 - [Issue 1763](https://github.com/jackdewinter/pymarkdown/issues/1763)
     - Fixed issue where an assert was thrown if a list was immediately
       followed by a fenced code block.
+- [Issue 1764](https://github.com/jackdewinter/pymarkdown/issues/1764)
+    - Fixed issue where fixing a document with a list that needed both
+      leading newline and trailing newline caused an exception.
 - [Issue 1767](https://github.com/jackdewinter/pymarkdown/issues/1767)
     - Fixed issue with dropping replacement markers at the start of
       a fixed line of a SetExt heading.
@@ -28,6 +43,19 @@
     - MD031 now recognizes a blank line before a list item that starts with a
       fenced code block. When a blank is missing, the fix inserts it before
       the item rather than separating the fence from its list marker.
+- [Issue 1768](https://github.com/jackdewinter/pymarkdown/issues/1768)
+    - Fixing Md046 caused problems with indented code blocks and
+      fenced code blocks.
+- [Issue 1781](https://github.com/jackdewinter/pymarkdown/issues/1781)
+    - Fixed an assertion when a line containing a pipe is followed by a
+      list or an indented continuation with the Markdown Tables extension enabled.
+- [Issue 1786](https://github.com/jackdewinter/pymarkdown/pull/1786)
+    - Fixed by removing assert and replacing it by an If.
+- [Issue 1797](https://github.com/jackdewinter/pymarkdown/pull/1797)
+    - Fixing fragment matching when using an HTML id field.
+- [Issue 1812](https://github.com/jackdewinter/pymarkdown/issues/1812)
+    - Fixed issue where a hard break in SetExt headings caused Md027
+      to improperly fix the Markdown.
 
 <!-- pyml disable-next-line no-duplicate-heading-->
 ### Changed
@@ -38,6 +66,8 @@
     - Improved performance of token `is_*` functions.
 - [Issue 1801](https://github.com/jackdewinter/pymarkdown/issues/1801)
     - Improved performance of `__look_back_in_document_for_block_quote` method
+- [Issue 1820](https://github.com/jackdewinter/pymarkdown/issues/1820)
+    - Improved performance of 4 small issues
 
 ## Version 0.9.43 - 2026-12-13
 
