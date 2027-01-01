@@ -146,7 +146,8 @@ This-is-a-real-sample-line-that's-a-total-of-101-characters-long-without-any-whi
 > limit, it contains no whitespace characters at all, meaning there are no break
 > points anywhere in the line. Under `stern` mode, the rule only triggers on over-limit
 > lines that contain at least one break point. Since this line has none, the rule
-> does not trigger, even under `stern`.
+> does not trigger, even under `stern`. Indentation and the whitespace around
+> leading `#` or `>` characters do not count as break points.
 
 Unlike the previous examples, this case demonstrates a code block containing a long
 line, but with `code_blocks` disabled so the rule does not trigger.
